@@ -1,4 +1,5 @@
 <title>Haftalık Program</title>
+<script src="rota-ai.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&family=Black+Ops+One&display=swap">
 <style>
@@ -800,6 +801,13 @@ html,body,*{scrollbar-width:none}
 .seg.stk{grid-template-columns:repeat(6,1fr)}.seg.stk button{min-width:0;padding:0 2px}
 .dpBtn{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 9px;border-radius:99px;border:1.5px solid var(--line);background:var(--surf);color:var(--tx);font:900 12px var(--font);letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap}
 .dpBtn .dpI{display:grid;place-items:center;width:18px;height:18px;color:var(--acc)}.tdCaps .dpBtn svg{width:17px;height:17px}
+.tdCaps{display:grid!important;grid-template-columns:1fr auto 1fr}.tdCaps>span:first-child{justify-self:start}.tdCaps>span:last-child{justify-self:end}
+.tdCaps .capMid{gap:6px}
+.tdCaps .dNav{width:28px;height:36px;background:transparent;box-shadow:none;color:var(--mut);border-radius:10px}
+.tdCaps .dNav:hover{background:var(--surf);color:var(--tx)}
+.tdCaps .dNav svg{width:18px;height:18px;color:currentColor;display:block}
+.tdCaps>span{min-width:0}
+@media (max-width:480px){.tdCaps>span:first-child,.tdCaps>span:last-child{font-size:0;gap:0}}
 .dpBtn:active{transform:scale(.96)}.tdCaps svg{width:14px;height:14px;color:var(--acc)}
 .tdTwo{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:start;padding-top:18px}
 .tdT{width:100%;border-spacing:6px}
@@ -1407,9 +1415,9 @@ td.c .nb,.tk .nb{position:absolute;bottom:3px;right:5px;font-size:11px;line-heig
 <header class="bar"><div class="barIn">
   <div class="lgrp">
   <div class="wkWrap"><button class="wkBtn" id="wkBtn" data-act="wkmenu" aria-haspopup="true" aria-expanded="false"><span id="wkName"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="wkMenu" id="wkMenu" hidden></div></div>
-  <div class="dnav"><button class="navB" id="vPrev" data-act="vprev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="dnav"><button class="navB" id="vPrev" data-act="vprev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
 <button class="dateBtn" id="calBtn" data-act="cal" aria-label="Takvimi aç"><span class="cic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M8.5 15.2l2.4 2.4 4.6-4.8"/></svg></span><span class="dtx"><b id="midRange"><span id="dDay"></span> <span id="dMon"></span></b><small id="midSub"></small></span></button>
-<button class="navB" id="vNext" data-act="vnext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+<button class="navB" id="vNext" data-act="vnext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
   </div>
   <div class="mid" id="mid"><div class="tabs3" id="tabs3" role="tablist"><span class="sl" aria-hidden="true"></span></div></div>
   <div class="rgrp">
@@ -1775,7 +1783,7 @@ function renderGrid(){
     const st0=colStats(c.key),st=pv?{t:st0.t,d:0,p:0}:st0;
     const F=(!pv&&st.t>0&&st.d===st.t&&animatingCol!==c.key)?DAY_FINAL[S.settings.dayFx]:null;fin[c.key]=F;
     const isToday=!pv&&!c.extra&&+c.key.slice(1)===(todayD().getDay()+6)%7;
-    h+=`<th class="col ${F?F.h:""} ${isToday?"today":""}" data-col="${c.key}" ${isToday?'aria-current="date"':""}>${F&&F.crown?`<span class="crown ${F.crown==="n"?"n":""}">👑</span>`:""}${c.extra||editMode||pv?`<span class="dn" title="${esc(c.name)}">${esc(c.name)}</span>`:`<button class="dnB" data-act="dmenu" data-i="${c.key.slice(1)}" aria-label="${esc(c.name)} gün menüsü"><span class="dn" title="${esc(c.name)}">${esc(c.name)}</span><i aria-hidden="true">▾</i></button>`}${c.extra?"":(()=>{const d=addD(tkMon,+c.key.slice(1));const td=sameD(d,todayD()),ov=td?dayOv():null;return`<span class="dd">${d.getDate()} ${AYK[d.getMonth()]}${td?" · Bugün":""}</span>${ov&&ov.key===c.key?`<span class="ovT">${esc(ov.name)}</span>`:""}`;})()}<div class="pbar"><i style="width:${st.p}%"></i></div><span class="pc">%${st.p} · ${st.d}/${st.t}</span>`;
+    h+=`<th class="col ${F?F.h:""} ${isToday?"today":""}" data-col="${c.key}" style="width:${(100/cs.length).toFixed(3)}%" ${isToday?'aria-current="date"':""}>${F&&F.crown?`<span class="crown ${F.crown==="n"?"n":""}">👑</span>`:""}${c.extra||editMode||pv?`<span class="dn" title="${esc(c.name)}">${esc(c.name)}</span>`:`<button class="dnB" data-act="dmenu" data-i="${c.key.slice(1)}" aria-label="${esc(c.name)} gün menüsü"><span class="dn" title="${esc(c.name)}">${esc(c.name)}</span><i aria-hidden="true">▾</i></button>`}${c.extra?"":(()=>{const d=addD(tkMon,+c.key.slice(1));const td=sameD(d,todayD()),ov=td?dayOv():null;return`<span class="dd">${d.getDate()} ${AYK[d.getMonth()]}${td?" · Bugün":""}</span>${ov&&ov.key===c.key?`<span class="ovT">${esc(ov.name)}</span>`:""}`;})()}<div class="pbar"><i style="width:${st.p}%"></i></div><span class="pc">%${st.p} · ${st.d}/${st.t}</span>`;
     if(editMode&&c.extra)h+=`<div class="colTools"><button class="mini" data-act="colname" data-id="${c.id}" aria-label="Sütun adını değiştir">✎</button><button class="mini x ${delAsk==="c"+c.id?"ask":""}" data-act="coldel" data-id="${c.id}" aria-label="Sütunu sil">${delAsk==="c"+c.id?"Sil?":"✕"}</button></div>`;
     h+=`</th>`;
   });
@@ -1901,8 +1909,8 @@ function renderToday(){
   {const mb=tdWBtn("g",WT,tAll.length);if(mb)Rg+=`<div class="tdMoreW">${mb}</div><span></span>`;}
   Rg+=`<button class="tdAdd" data-act="tnewd" data-d="${iso}" aria-label="Bugüne görev ekle"></button><span></span></div>`;
   let asstH=$("asstPane")?$("asstPane").innerHTML:"";const oldN=$("notesPane"),keepN=oldN&&oldN.contains(document.activeElement)?oldN:null;
-  const NAVL=`<button class="dNav" data-act="dprev" aria-label="Önceki gün"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`,NAVR=`<button class="dNav" data-act="dnext" aria-label="Sonraki gün"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
-  $("tsoon").innerHTML=`<div class="tdDots" id="tdDots">${[0,1,2].map(i=>`<button data-act="tdgo" data-i="${i}" class="${i===tdIdx?"on":""}" aria-label="${["Sol bölüm","Ana bölüm","Sağ bölüm"][i]}"></button>`).join("")}</div><div class="tdPanes" id="tdPanes"><section class="tdPane tdSide tdNotes" id="notesPane"></section><section class="tdPane tdMain">${(()=>{const ov=isT&&dayOv();return ov?`<div class="dpBar on"><i class="di">${DIC.swap}</i><span class="dpT"><b>${esc(ov.name)}</b><small>Bugüne özel plan</small></span><button data-act="dpnorm">Normale döndür</button><button class="dpCh" data-act="dmenu" data-i="${wi}" aria-label="Günün planını değiştir">⋯</button></div>`:"";})()}<div class="tdCaps"><span>${TABIC.r}Rutin</span>${NAVL}<div class="capMid">${capRing()}${!isT||dayOv()?"":`<button class="dpBtn" data-act="dmenu" data-i="${wi}"><span class="dpI">${DPIC}</span>Günün planı</button>`}</div>${NAVR}<span>Görevler${TABIC.g}</span></div><div class="tdTwo"><div>${L}</div><div>${Rg}</div></div></section><section class="tdPane tdSide tdAsst" id="asstPane">${asstH}</section></div>`;
+  const NAVL=`<button class="dNav" data-act="dprev" aria-label="Önceki gün"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`,NAVR=`<button class="dNav" data-act="dnext" aria-label="Sonraki gün"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  $("tsoon").innerHTML=`<div class="tdDots" id="tdDots">${[0,1,2].map(i=>`<button data-act="tdgo" data-i="${i}" class="${i===tdIdx?"on":""}" aria-label="${["Sol bölüm","Ana bölüm","Sağ bölüm"][i]}"></button>`).join("")}</div><div class="tdPanes" id="tdPanes"><section class="tdPane tdSide tdNotes" id="notesPane"></section><section class="tdPane tdMain">${(()=>{const ov=isT&&dayOv();return ov?`<div class="dpBar on"><i class="di">${DIC.swap}</i><span class="dpT"><b>${esc(ov.name)}</b><small>Bugüne özel plan</small></span><button data-act="dpnorm">Normale döndür</button><button class="dpCh" data-act="dmenu" data-i="${wi}" aria-label="Günün planını değiştir">⋯</button></div>`:"";})()}<div class="tdCaps"><span>${TABIC.r}Rutin</span><div class="capMid">${NAVL}${capRing()}${!isT||dayOv()?"":`<button class="dpBtn" data-act="dmenu" data-i="${wi}"><span class="dpI">${DPIC}</span>Günün planı</button>`}${NAVR}</div><span>Görevler${TABIC.g}</span></div><div class="tdTwo"><div>${L}</div><div>${Rg}</div></div></section><section class="tdPane tdSide tdAsst" id="asstPane">${asstH}</section></div>`;
   if(keepN)$("notesPane").replaceWith(keepN);else drawNotes();
   
   requestAnimationFrame(drawAllBands);
