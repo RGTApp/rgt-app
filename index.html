@@ -2781,8 +2781,8 @@ const L={
  sunday:["Pazar akşamı: yarın yeni hafta başlıyor.","Haftayı kapatıyoruz; yarına hazır mısın?"],
  thanks:["Rica ederim!","Ne demek, her zaman.","Ben teşekkür ederim, birlikte iyi iş çıkarıyoruz.","Ne zaman istersen buradayım."],
  hello:["Merhaba! Bugün nasıl yardımcı olayım?","Selam! Sana günün özetini verebilirim ya da sıradaki işi söyleyebilirim.","Merhaba, buradayım."],
- who:["Ben Rota, senin planlama asistanınım. Programına bakıp hatırlatırım, ilerlemeni takip ederim, arada biraz da gaz veririm.","Adım Rota. Programının yanındaki küçük yardımcınım; saatleri, işleri ve seriyi ben takip ediyorum. Şu an 0.1 sürümündeyim, yani daha yolun başındayım."],
- intro:["Merhaba, ben <b>Rota</b> 👋 Programını takip eden asistanınım; işler yaklaşınca haber verir, bitirdiğinde seninle sevinirim. Henüz yeniyim (sürüm 0.1), ara sıra hata yapabilirim, hoş gör 🙂","Bir şey merak edersen aşağıdaki düğmelerden sorabilirsin. İstersen programını analiz etmemi de isteyebilirsin; böylece sana daha iyi sonuçlar çıkarabilirim."],
+ who:["Ben Rota, senin planlama asistanınım. Programına bakıp hatırlatırım, ilerlemeni takip ederim, arada biraz da gaz veririm.","Adım Rota. Programının yanındaki küçük yardımcınım; saatleri, işleri ve seriyi ben takip ediyorum. Şu an 0.2 sürümündeyim, yani daha yolun başındayım."],
+ intro:["Merhaba, ben <b>Rota</b> 👋 Programını takip eden asistanınım; işler yaklaşınca haber verir, bitirdiğinde seninle sevinirim. Henüz yeniyim (sürüm 0.2), ara sıra hata yapabilirim, hoş gör 🙂","Bir şey merak edersen aşağıdaki düğmelerden sorabilirsin. İstersen programını analiz etmemi de isteyebilirsin; böylece sana daha iyi sonuçlar çıkarabilirim."],
  typeTip:["Küçük bir ipucu: İş eklerken türünü işaretlersen (📚 ders, 🏃 spor, 🍽 yemek…) seni daha iyi takip ederim; derse 30 dakika kala haber veririm, yemeği ve dinlenmeyi mola sayarım."],
  praiseOther:["{n} tamam, eline sağlık.","{n} işaretlendi. {g} listesi biraz daha hafifledi.","Güzel, {n} bitti.","{n} tamamlandı 👍"],
  dunno:["Bunu tam anlayamadım. Şunlardan birini sorabilirsin:","Hmm, onu çözemedim. Belki şunlar işine yarar:","Bunu henüz bilmiyorum ama şunlarda iyiyim:"],
@@ -3339,7 +3339,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=Asistan2;
    Motor (Asistan2) kurallarla çalışır; burada uygulamanın verisine bağlanır:
    rutinler, görevler, notlar, ruh hâli, özel günler, etiketler, kayıtlar.
    ===================================================================== */
-const ROTA_V="0.1";
+const ROTA_V="0.2";
 const COMPASS=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#171615"/><circle cx="50" cy="50" r="40" fill="url(#embGlow)"/><circle cx="50" cy="50" r="30" fill="none" stroke="#2d2a27" stroke-width="6"/><g transform="rotate(35 50 50)"><path d="M50 20 L60 50 L40 50z" fill="url(#embG)"/><path d="M50 80 L60 50 L40 50z" fill="#efe7df" opacity=".85"/></g><circle cx="50" cy="50" r="5" fill="#171615" stroke="#efe7df" stroke-width="2.5"/></svg>`;
 const RT=Asistan2.create();
 const RS={log:[],day:null,unread:0,q:[],busy:false,el:null,hiddenAt:0,doneTimes:[],chipX:0,pt:0,view:"r",lastK:null,gid:false};
@@ -3793,7 +3793,7 @@ function rotaPump(){
 }
 /* yeni mesaj */
 function rotaPost(m,o){
-  if(!m||!m.text)return null;o=o||{};
+  if(!m||(!m.text&&!(m.kart&&kartOk(m.kart))))return null;o=o||{};
   {const to=o.to!==undefined?o.to:KC_TO;if(to&&to!=="r")return kcPost(to,m,o);}
   const e={id:rid(),at:nowMin(),who:"r",text:m.text,tone:m.tone||o.tone||"",acts:(m.actions||[]).map(a=>({...a})),used:false,key:m.key||""};if(m.ai)e.ai=true;{const kk=m.kart&&kartOk(m.kart);if(kk)e.kart=kk;}if(o.fast)e.fast=true;
   RS.log.push(e);if(RS.log.length>60)RS.log.shift();rotaSave();
@@ -3943,6 +3943,10 @@ function rotaActionB(e,mid,i,kk){
       m=ov.length?RT.ack("today",ov.map(x=>({n:x.title}))):{text:"Taşınacak görev kalmamış."};break;}
     case "ask":rotaAsk(a.q,a.l);return;
     case "aiApply":aiApply(a.pid);return;
+    case "sbTanit":{const L=aiSbList(),m=a.id?L.find(x=>x.id===a.id):null;if(a.id&&!m){rotaPost({text:"Bu bölüm artık yok; istersen bana tekrar yaz."},{silent:true});return;}
+      const old=aiSbSet(a.id?m.id:"");rotaPost({text:m?`✓ <b>${esc(m.name)}</b> Rota'ya tanıtıldı. Artık bu saatleri biliyorum.`:"✓ Tamam, sabit saatlerini artık takip etmiyorum.",key:"aires",actions:[{l:"↶ Geri al",a:"sbGeri",v:old==null?null:old}]},{silent:true,fast:true});return;}
+    case "sbGeri":aiSbSet(a.v==null?null:a.v);rotaPost({text:"Geri aldım; sabit saat takibi eski hâline döndü.",key:"aires"},{silent:true,fast:true});return;
+    case "sbNo":rotaPost({text:"Tamam, hiçbir şeye dokunmadım.",key:"aires"},{silent:true,fast:true});return;
     case "aiCancel":if(AIPL[a.pid]){AIPL[a.pid].st="iptal";aiPlSave();}rotaPost({text:"Tamam, hiçbir şeye dokunmadım.",key:"aires"},{silent:true,fast:true});return;
     case "aiUndo":aiUndo(a.pid,false);return;
     case "aiUndoF":aiUndo(a.pid,true);return;
@@ -3958,135 +3962,124 @@ function rotaActionB(e,mid,i,kk){
 /* ---------- Rota uygulama rehberi ----------
    Yapay zekâya her mesajla giden uygulama bilgisi. Uygulamaya yeni bir özellik eklenince BURASI güncellenir;
    sunucuya dokunmak gerekmez. Kurallar (kişilik, sınırlar) sunucuda durur, burada değil. */
-const ROTA_REHBER_V="2026-12-02c";
+const ROTA_REHBER_V="2026-12-09a";
 const ROTA_REHBER=`# UYGULAMA REHBERİ: "Haftalık Program"
-Bu rehber uygulamanın ekranlarını ve özelliklerini anlatır. Kullanıcı bir şeyin nasıl yapılacağını sorarsa buna dayanarak, adım adım ve kısa anlat. Burada yazmayan bir özellik uydurma; "Bu uygulamada böyle bir özellik yok" de.
+Bu rehber uygulamanın bugünkü ekranlarını ve özelliklerini anlatır. Kullanıcı bir şeyin nasıl yapıldığını sorarsa buna dayanarak kısa ve adım adım anlat. Burada yazmayan bir özellik uydurma; emin değilsen "Bu uygulamada böyle bir özellik yok" ya da "Şu an bunu yapamıyorum" de.
 
 ## Genel yapı
-- Üstte üç sekme var: **Haftalık Rutin**, **Bugün**, **Haftalık Görev**.
-- Sol üstte **hafta düğmesi** aktif haftanın adını gösterir (ör. "Mevcut hafta"). Dokununca hafta listesi açılır; oradan başka bir haftaya geçilir, ✎ ile adı değiştirilir.
-- Ortadaki **tarih kartına** dokununca takvim açılır.
-- Sağ üstte: **🎨** (Özelleştir: tema ve efektler), **⚙** (Ayarlar), bazı cihazlarda tam ekran düğmesi ve **+** düğmesi.
-- Tablo iki parmakla büyütülüp küçültülebilir (Bugün sekmesi hariç).
-- Program otomatik kaydedilir.
+- Üstte üç sekme: **Haftalık Rutin**, **Bugün**, **Haftalık Görev**.
+- Sol üstte **hafta düğmesi** aktif haftanın adını gösterir (ör. "Mevcut hafta"; dar ekranda "Mevcut"). Dokununca hafta listesi açılır.
+- Yanında **tarih kartı** (dokununca takvim açılır) ve iki yanında ‹ › okları (haftalar arasında gezinme).
+- Sağ üstte: 🛒 Market, 🎨 Özelleştir (tema ve efektler), ⚙ Ayarlar, bazı ekranlarda tam ekran ve **+** (tablo düzenleme modu).
+- Tablolar iki parmakla büyütülüp küçültülür (Bugün hariç). Her şey otomatik kaydedilir.
 
-## Rutinler ve görevler: fark
-- **Rutin:** Her hafta tekrar eden düzen (ör. her Pazartesi 09:00 Ders). Haftalık Rutin tablosunda durur.
-- **Görev:** Belirli bir tarihi olan, tek seferlik iş (ör. 18 Kasım fatura öde). Haftalık Görev sekmesinde durur.
+## Rutin mi, görev mi?
+- **Rutin:** Her hafta aynı gün ve saatte tekrar eden iş (her Pazartesi 09:00 Ders). Haftalık Rutin tablosunda durur.
+- **Görev:** Belirli bir tarihi olan iş (18 Aralık fatura öde). Haftalık Görev sekmesinde durur. Görevler istenirse belli aralıklarla tekrar edebilir.
+- Önceden belli olan okul, iş, vardiya, nöbet saatleri ise rutin değil **sabit saat**tir (aşağıda).
 
-## Haftalık Rutin sekmesi
-- Tablo gibidir: satırlar saat aralıkları, sütunlar günlerdir (Pazartesi–Pazar). Sütun başlığında günün tamamlanma yüzdesi görünür.
-- **Rutin eklemek:** Boş bir kutuya dokun → ad yaz, tür ve renk seç, istersen alt görev ekle → Kaydet.
-- **Düzenlemek:** Dolu kutunun köşesindeki ✎ düğmesi. Düzenleme ekranında şunlar var: Rutin adı, Rutin detayı (isteğe bağlı not; rutine dokununca açılan pencerede görünür), Renk, Alt görevler, Tür ("Neyle ilgili?"), Kaydet, **Tüm haftaya yay** (aynı saatte haftanın diğer günlerine de ekler), **Kopyala** (sonra boş kutulara dokunarak yapıştırılır), Rutini sil.
-- Bugünün bir rutin kutusu değiştirilip kaydedilirken uygulama sorar: **Sadece bugün** (gün bitince kutu eski hâline döner; Bugün ekranındaki "Normale döndür" ile hemen de geri alınır) ya da **Her hafta**. Diğer günlerin kutularında değişiklik kalıcıdır.
-- **Saat aralığı:** Soldaki saat kartına dokunarak değiştirilir. Saati olmayan satırda "+ Saat ekle" yazar.
-- **+ düğmesi (düzenleme modu):** Satır ekleme (en fazla 15 satır), ekstra sütun ekleme (en fazla 3; ör. "Hafta sonu planı"), satırları ↑↓ taşıma ve silme. Bu modda kutular sürüklenip başka yere taşınabilir. Bitince + düğmesine tekrar basılır.
-- Başka bir haftanın rutinine bakarken üstte bilgi çıkar; geçmiş haftaların tikleri henüz kaydedilmiyor. "Bu haftaya dön" ile geri dönülür.
+## Haftalık Rutin
+- Tablo: satırlar saat aralıkları, sütunlar günler (Pazartesi–Pazar). Gün başlığında o günün tamamlanma yüzdesi görünür.
+- **Ekleme:** Boş kutuya dokun → ad yaz, istersen not ve alt görev ekle, renk seç → Kaydet.
+- **Düzenleme:** Kutunun köşesindeki ✎. Ekranda: Ad, Not, Alt görevler, Renk, (yapay zekâ açıksa) **Rotanı birlikte çizelim**, Kaydet, **Tüm haftaya yay** (aynı saatte diğer günlere ekler), **Kopyala** (sonra boş kutulara dokunarak yapıştırılır), Rutini sil.
+- **Not kutusu:** Yapay zekâ açıksa iki sekmesi var: **Kendime not** (sadece kullanıcı görür, sana hiç gelmez) ve **Rota'ya not** (işin ne olduğunu sana anlatır, en fazla 300 karakter). Yapay zekâ kapalıyken tek "Not" kutusudur.
+- Bugünün kutusu değiştirilip kaydedilirken sorulur: **Sadece bugün** (gün bitince eski hâline döner) ya da **Her hafta**. Diğer günlerdeki değişiklik kalıcıdır.
+- Saat aralığı soldaki saat kartına dokunarak değişir; saatsiz satırda "+ Saat ekle" yazar.
+- **+ düğmesi (düzenleme modu):** en fazla 15 satır, en fazla 3 ek sütun (ör. "Hafta sonu planı"), satır taşıma/silme, kutuları sürükleyip taşıma. Bitince + düğmesine tekrar basılır.
+- Tablonun sol üst köşesinde **Rutin | Sabit** geçişi vardır: Sabit'e dokununca sabit saatler açılır, Rutin'e dokununca tabloya dönülür.
 
-## Mevcut hafta ve alternatifler
-- Kullanıcının asıl düzeni **Mevcut hafta**dır. Yoğun ya da tatil dönemleri için alternatif programlar kurulabilir; başta **Alternatif 1** ve **Alternatif 2** vardır. Hafta menüsündeki "＋ Hafta ekle" ile en fazla 10 haftaya kadar yeni hafta eklenir (boş ya da aktif haftanın kopyası olarak). Sonradan eklenen haftalar ✎ ekranından silinebilir; ilk üç hafta silinmez.
-- Aralarında sol üstteki hafta düğmesinden geçilir; adları hafta listesindeki ✎ ile değiştirilir.
-- Her haftanın rutinleri ayrıdır; görevler (tarihli işler) bütün haftalarda ortaktır.
-- Hafta listesinden başka bir haftaya geçerken uygulama sorar: **Sadece bu hafta** (pazartesi önceki hafta kendiliğinden geri gelir; hafta listesindeki "Kalıcı yap" ile kalıcı hâle getirilebilir) ya da **Kalıcı olarak geç**.
+## Sabit saatler (ders programı, çalışma saatleri)
+- Önceden belli olan saatler: okul, dershane, iş, vardiya, nöbet. Bir kez girilir, hafta bunlara göre planlanır. Rutin tablosuna karışmaz; ayrı bir görünümdür.
+- **Açmak:** Haftalık Rutin › sol üst köşedeki **Rutin | Sabit** geçişinden **Sabit**. (Sen de "sabit_ac" işlemiyle açabilirsin.)
+- İlk açılışta "Sabit saatlerini ekle" ekranı çıkar: **Ders programı** ya da **Çalışma saatleri**. Toplam **3 bölüm** eklenebilir; aynı türden birden fazla olabilir (ör. okul ve dershane için iki ders programı). Bölümler üstte yan yana sekme gibi durur; **+ Ekle** ile yenisi eklenir.
+- **Sekmeler:** Her bölüm kendi renginde ve simgesiyle görünür; seçili olanın etrafında açık bir halka vardır.
+- **Özelleştir (🖌 fırça):** Bölüm adının yanındaki fırçaya dokununca açılır: Ad, **Kutu rengi** (Varsayılan + 8 renk), **Simge** (24 okul/iş simgesi), Kaydet ve en altta onay soran **Bu bölümü sil** (içindeki bütün saatler silinir, geri alınamaz).
+- **Ders programı:** Ortaokul ve Lise şablonları hazır gelir (40 dk ders, 10 dk teneffüs, öğle arası); **⏱ Ders saatleri** ile başlangıç saati, ders sayısı ve süreler değişir. **Özel** seçilirse dersler gün gün, kendi saatleriyle eklenir (📅 Günler ile günler seçilir; yer ve öğretmen yazılabilir). Hafta içi günler seçili gelir, Cumartesi ve Pazar eklenebilir. Kutuya dokunup ders adı yazılır; soldaki saate dokunarak o dersin saati değişir. Program her hafta aynıdır.
+- **Çalışma saatleri:** İş, vardiya ya da nöbet için. Önce **çalışma türleri** oluşturulur (ör. Mesai 09:00–18:00, Gündüz 08:00–20:00, Gece 20:00–08:00); bir tür seçilip günlere dokunarak işaretlenir. Araçlar: **İzin** (izinli gün), **Temizle** (işareti siler), **+ Ekle** (yeni tür). Geniş ekranda araçlar ve türler sağdaki panelde durur; panel kapatılınca ince bir şeride döner. Telefonda alttan açılan bir şeritte durur.
+- **Hafta / Ay** görünümü ve ‹ › ile hafta/ay değiştirme; **tekrar** düğmesi düzen her hafta aynıysa haftayı her hafta tekrarlatır. Altta haftanın özeti (ör. "2 Mesai · 1 Gece · Bu hafta 42 sa çalışma").
+- **Sıradaki kutusu** (çalışma saatlerinde, tarihin altında): şu anki ya da sıradaki vardiya ve ne kadar kaldığı; açınca bu hafta, bu ay, ay sonuna kadar ve sıradaki boş gün bilgisi.
+- **Rota'ya tanıt:** Yapay zekâ açıkken bölümlerden **sadece biri** Rota'ya tanıtılır; Rota o bölümün saatlerini bilir, öneri ve planları ona göre yapar. "Rota'ya tanıt"a dokununca ne işe yaradığını anlatan bir onay sayfası açılır; başka bir bölüm tanıtılıysa onun yerine geçeceği söylenir. Birden çok bölüm varsa tanıtılan bölümün sekmesinde Rota'nın yuvarlak amblemi görünür. Kaldırmak için "Rota'ya tanıtıldı"ya tekrar dokunulur ya da Ayarlar › Rota yapay zekâ › Takip edilen sabit saat › ✕. (Sen de "sabit_tanit" işlemiyle onay kartıyla tanıtabilir ya da kaldırabilirsin.)
+- **Bugün ekranında:** Tanıtılan bölümde o gün ders ya da mesai varsa Rota panelindeki **Sıradaki** kartı onu gösterir (ders/mesai sırasında "Şu an" ve bitişine kalan; öncesinde başlamasına kalan; izinli gün; okul ve iş aynı gündeyse ikisi).
+- Sabit saatleri SEN değiştiremezsin (ders ekleyemez, vardiya işaretleyemezsin); kullanıcı bunu sabit saatler ekranından yapar.
 
-## Haftalık Görev sekmesi
-- Haftanın günleri alt alta listelenir; üstte haftanın tarih aralığı ve kaç görevin bittiği görünür.
-- **Görev eklemek:** "+ Görev ekle" ya da bir günün altındaki + kutusu.
-- **Görev ekranında:** Görev başlığı, Görev detayı (isteğe bağlı not), tarih (takvimden seçilir), saat (isteğe bağlı; başlangıç, istenirse bitiş; saatsiz görev "Gün içi" görünür), renk, alt görevler, en altta Tür ("Neyle ilgili?"). Her alt göreve ayrıca küçük bir not eklenebilir.
-- **Başka güne taşımak:** Görevin ✎ ekranında tarihe dokunup yeni günü seçmek yeterli.
-- Başka bir haftadaysan "Bu haftaya dön" düğmesi çıkar.
+## Alternatif haftalar
+- Asıl düzen **Mevcut hafta**dır. Sınav, tatil gibi farklı dönemler için ayrı programlar: başta **Alternatif 1** ve **Alternatif 2** hazırdır; hafta listesindeki **＋ Hafta ekle** ile toplam 10 haftaya kadar (boş ya da aktif haftanın kopyası) eklenir.
+- Hafta listesinden geçilir; ✎ ile adı değişir. Mevcut hafta dışındaki haftalar ✎ ekranındaki **Bu haftayı sil** ile (onayla) silinebilir.
+- Başka haftaya geçerken sorulur: **Sadece bu hafta** (Pazartesi önceki hafta kendiliğinden geri gelir; listede "Kalıcı yap" ile kalıcılaştırılır) ya da **Kalıcı olarak geç**.
+- Her haftanın rutinleri ayrıdır; görevler bütün haftalarda ortaktır.
+
+## Günün planı (tek gün farklıysa)
+- Bugün ekranında **⇄ Günün planı**: **Bu günü kaydet** (günün planını alternatif gün olarak saklar, en fazla 20), **Planı değiştir** (kayıtlı bir günü bugüne uygular; "Boş gün" her zaman var), **Normale döndür**.
+
+## Haftalık Görev ve tekrar eden görevler
+- Günler alt alta; üstte tarih aralığı ve kaç görevin bittiği.
+- **Ekleme:** "+ Görev ekle" ya da günün altındaki + kutusu. Başlık yeterli; istersen not (Kendime not / Rota'ya not), tarih, saat (başlangıç, istenirse bitiş; saatsiz görev "Gün içi"), renk, alt görevler. Her alt göreve küçük bir not eklenebilir.
+- **Başka güne taşıma:** ✎ ekranında tarihe dokunup yeni gün seçilir.
+- **Tekrar** satırı: Yok / Haftalık (her hafta aynı gün) / Aylık (her ay aynı gün; o gün yoksa ayın son günü) / Aralıklı (2–365 günde bir). Silerken: **Sadece bunu sil** ya da **Bunu ve sonrakileri sil**; geçmişteki görevler kalır.
 
 ## Tamamlama
-- Bir rutine ya da göreve dokununca tamamlama penceresi açılır.
-- Alt görevi yoksa **✓ Tamamla**; alt görevleri varsa tek tek işaretlenir ya da **Hepsini tamamla** denir.
-- Seçili tamamlama efekti düğmede oynar, Rota kısa bir mesaj verir, pencere birkaç saniyede kendiliğinden kapanır.
-- Yanlışlıkla tamamlanan iş aynı pencereden **Geri al** ile geri alınır.
-- Bir günün bütün işleri bitince gün sütunu seçili gün efektiyle kutlanır (ör. altına döner).
+- Bir rutine ya da göreve dokununca tamamlama penceresi açılır: **✓ Tamamla**; alt görev varsa tek tek ya da **Hepsini tamamla**. Yanlışlıkla tamamlanan iş aynı pencereden **Geri al**.
+- Seçili görev efekti oynar, Rota kısa bir mesaj verir. Bir günün bütün işleri bitince gün efektiyle kutlanır (ör. sütun altına döner, başlıkta 👑 taç).
 
-## Bugün sekmesi
-Üç bölümdür. Telefonda sağa-sola kaydırılır, geniş ekranda yan yana durur.
-1. **Notlarım (sol):**
-   - 📌 **Etiket:** Her gün en üstte duran önemli hatırlatmalar; tarih verilirse kaç gün kaldığını gösterir. En fazla 20 etiket.
-   - **Bugün nasıl hissediyorsun?** 5 yüz ifadesinden biri seçilir.
-   - **Sıradaki** iş ve dönen bilgi kartı (Bu hafta yüzdesi, varsa seri, haftanın en iyi günü, günün sözü…).
-   - **Bugün için notlarım:** Madde madde not; "＋ Madde" ile yeni satır (günde en fazla 30).
-   - **📋 İşe not:** Bugünkü bir işe özel not; o işin kutusunda 📝 işareti çıkar.
-   - **📖 Dünün notları:** İki sekme: **Notlarım** (dün yazılanlar) ve **Rota'nın notu** (dünün kısa özeti).
-2. **Orta:** Bugünün rutinleri ve görevleri saatleriyle. Üstte günün tamamlanma yüzdesini gösteren küçük halka ve "⇄ Günün planı" düğmesi (alternatif günler) durur. Alttaki + kutularıyla bugüne rutin ya da görev eklenir.
-3. **Rota (sağ):** Sohbet, hazır soru düğmeleri, "🔍 Programımı analiz et" ve altında yaklaşan işler. Önceki günün sohbeti "Dünkü mesajlar" altında durur; sohbet her gün yeniden başlar.
+## Bugün ekranı
+Üç bölüm: telefonda sağa-sola kaydırılır, geniş ekranda yan yana.
+1. **Notlarım (sol):** 📌 Etiketler (her gün en üstte; tarih verilirse kaç gün kaldığı, en fazla 20) · **Bugün nasıl hissediyorsun?** (5 yüz) · **Bugün için notlarım** (madde madde, günde en fazla 30) · **📋 İşe not** (bugünkü bir işe özel not; kutusunda 📝 çıkar, iş başlarken hatırlatılır) · **📖 Dünün notları** (Notlarım ve Rota'nın notu sekmeleri).
+2. **Orta:** Bugünün rutinleri ve görevleri saatleriyle; üstte günün yüzdesini gösteren halka ve **⇄ Günün planı**; alttaki + kutularıyla bugüne iş eklenir.
+3. **Rota (sağ):** Sohbet ve göstergeler. Gösterge kutucukları dokununca açılır: **Bugün** (günün zaman çizgisi), **Gün serisi** (🔥 seri, son 7 gün, ay ay haftalar), **Bu hafta** (geçen haftayla karşılaştırma, 👑 taç sayısı, grafik ve gün gün tablo). Açılan sayfalardaki **Rota ne diyor?** sana o konuyu sorar. Ayrıca **Sıradaki** kartı ve altta yaklaşan işler.
+- Sohbet her gün yeniden başlar; önceki gün "Dünkü mesajlar" altında durur.
+- **Hazır sorular:** Yapay zekâ açıkken yazı kutusunun solundaki 🔍 büyüteçten açılır: **Rota'yı keşfet** (uygulamayla ilgili sık sorulanlar, anında ve haktan düşmez), **Rota'dan bir şey iste** (kutuya "Görev ekle: " gibi bir başlangıç yazar), **Kendini değerlendir** (Programımı analiz et, Bugünkü ilerlememi değerlendir, En çok hangi işleri erteliyorum?, Programımda ne aksıyor?, Nasıl gidiyorum, değerlendir, Biraz motivasyona ihtiyacım var; bunlar sana sorulur). Yapay zekâ kapalıyken ya da hak bitince hazır soru düğmeleri ve 🔍 Programımı analiz et görünür; bunlar kurallarla çalışır, ücretsizdir.
 
 ## Seri
-- Kullanıcı bir günün işlerinin belirli bir oranını bitirince o gün **tamamlanmış sayılır** ve seri devam eder. Varsayılan oran **%70**; ⚙ Ayarlar > Program > **Seri eşiği** bölümünden %50–%100 arasında değiştirilebilir. Oran değişince geçmiş günler de yeni orana göre yeniden sayılır.
-- Seriyi anlatırken olumlu ol: "%70'ini bitirdiğinde bugünü tamamlanmış sayıyoruz, bu gayet yeterli; her şeyi bitirmek zorunda değilsin" de; istersen Ayarlar'dan değiştirebileceğini ekle.
-- Seri kaçmak üzereyken (gün bitmeden, eşiğe 1-2 iş kalmışken) cesaretlendir: "1 iş daha, hadi serimizi bozmayalım 🔥". Seri kaçtıktan sonra bunu vurgulama, suçlama; yeni bir başlangıç gibi konuş.
+- Bir günün işlerinin belli bir oranı bitince gün tamamlanmış sayılır ve seri sürer. Varsayılan **%70**; Ayarlar › Program › **Seri eşiği** (%50–%100). Oran değişince geçmiş günler yeniden sayılır. Bütün işleri biten gün **tam gün**dür (👑).
+- Seriyi anlatırken olumlu ol; her şeyi bitirmek zorunda olmadığını söyle. Seri kaçmak üzereyken (gün bitmeden, eşiğe 1–2 iş kala) cesaretlendir; kaçtıktan sonra suçlama, yeni başlangıç gibi konuş.
 
-## Takvim
-- Tarih kartına dokununca açılır. 2021–2051 arası 30 yılı gösterir. Resmî tatiller ve dinî günler hafif mavi kutuda, altlarında mavi bir şeritle; kullanıcının hatırlatıcıları kendi seçtiği renkte görünür. Bugün turuncu kutudaki sayı ve altındaki "Bugün" yazısıyla belli olur.
-- Ay ve yıl, başlıktaki "Aralık 2026 ▾" gibi yazıya dokununca açılan çarktan seçilir: kaydırılır, "✓ Seç" ile o aya geçilir. ‹ › ile aylar arasında, "Bugün" ile bugüne dönülür.
-- Bir güne dokununca altta o günün resmî/dinî günleri, hatırlatıcıları ve görevleri listelenir. Buradan **＋ Görev**, **＋ Hatırlatıcı** eklenir; **O güne git →** o günü Bugün sekmesinde açar. Başka bir güne bakarken Rota kapalıdır, "Bugüne dön" ile geri gelinir.
-- Altta ayın listesi var: üstte "Resmî ve özel günler", altta "Hatırlatıcılarım". Başlıklarına dokununca gizlenir/açılır. Bayram günleri tek satırda toplanır (ör. "16–19 May · Kurban Bayramı (4 gün)").
-- 2032 ve sonrasındaki dinî günler hesaplamadır; Diyanet ilanıyla ±1 gün değişebilir.
-- **＋ Hatırlatıcı:** Tür: **Hatırlatıcı** (sınav, fatura, bilet… her şey; simgesi seçilebilir), **Doğum günü** ya da **Yıl dönümü**. Renk seçilir. Tekrar: Yok / Aylık / Yıllık / Aralıklı (2–365 günde bir). Doğum gününde doğum yılı, yıl dönümünde başlangıç yılı (aylıkta başlangıç ayı) isteğe bağlıdır; Rota kaç yaşına girdiğini ya da kaçıncı yıl/ay olduğunu söyler. "Rota ne zaman hatırlatsın?": Aynı gün / 1 gün önce / 3 gün önce / Özel (1–365 gün önce).
-- Hatırlatıcıya **Not** (sadece kullanıcı için) ve Rota yapay zekâ açıksa **Rota'ya not** eklenebilir. Rota'ya not en fazla 20 hatırlatıcıda olur (tarihi geçmiş tekrarsızlar sayılmaz). Rota'ya not yazılmış hatırlatıcılar sana "hatirlaticilar" listesinde gelir: hatırlatırken ve öneri yaparken o nota göre konuş.
-- Hatırlatıcılar görev değildir, tik atılmaz.
+## Takvim, özel günler ve hatırlatıcılar
+- Tarih kartına dokununca açılır; 2021–2051. Resmî ve dinî günler altlarında mavi şeritle, hatırlatıcılar kendi renginde, bugün turuncu kutuda.
+- Ay/yıl başlıktaki "Aralık 2026 ▾" yazısından açılan çarktan seçilir (✓ Seç); ‹ › ile aylar, "Bugün" ile bugün.
+- Bir güne dokununca o günün özel günleri, hatırlatıcıları ve görevleri listelenir: **＋ Görev**, **＋ Hatırlatıcı**, **O güne git →** (o günü Bugün ekranında açar).
+- **Hatırlatıcı:** tür (Hatırlatıcı · Doğum günü · Yıl dönümü), renk, tekrar (Yok / Aylık / Yıllık / Aralıklı), doğum/başlangıç yılı (Rota yaşı ya da kaçıncı yıl olduğunu söyler), "Rota ne zaman hatırlatsın?" (aynı gün, 1 gün, 3 gün ya da özel). **Not** (sadece kullanıcı) ve yapay zekâ açıksa **Rota'ya not** (en fazla 20 hatırlatıcı; bunlar sana "hatirlaticilar" listesinde gelir). Hatırlatıcılara tik atılmaz.
+- 2032 sonrası dinî günler hesaplamadır, ±1 gün sapabilir.
 
 ## Türler
-- Her rutinin ve görevin bir türü var: Ders, İş, Spor, Yemek, Dinlenme, Uyku, Eğlence, Sosyal, Arama, Sağlık, Alışveriş, Ev işi, Okuma, Zihin, Ödeme, Yazılım, Hobi, Yol, Kişisel bakım, Diğer.
-- Rota türü işin adından tahmin eder. Düzenleme ekranındaki **Tür** satırından değiştirilebilir; Rota düzeltmelerden öğrenir.
-- Türe göre hatırlatma zamanı değişir (ör. derse 30 dk, spora 20 dk, sağlık randevusuna 1 saat kala).
-- Yemek, Dinlenme, Uyku, Eğlence, Sosyal, Zihin ve Hobi dinlendirici sayılır; yoğunluk hesaplarına katılmaz.
+- Her rutinin ve görevin türü var: Ders, İş, Spor, Yemek, Dinlenme, Uyku, Eğlence, Sosyal, Arama, Sağlık, Alışveriş, Ev işi, Okuma, Zihin, Ödeme, Yazılım, Hobi, Yol, Kişisel bakım, Diğer. Uygulama türü addan tahmin eder; uyarı zamanı türe göre değişir. Yemek, Dinlenme, Uyku, Eğlence, Sosyal, Zihin ve Hobi dinlendirici sayılır.
 
 ## Özelleştir (🎨)
-- **Tema:** 6 koyu (Siyah · Turuncu, Siyah · Kırmızı, Antrasit · Hardal, Zeytin · Bakır, Gece Mavisi · Kiremit, Grafit · Adaçayı) ve 6 açık tema (Kar Beyazı · Turuncu, Kar Beyazı · Okyanus, Krem · Kahve, Krem · Zeytin, Pudra · Gül, Pembe · Lavanta).
-- **Görev efekti:** Bir iş tamamlanınca oynayan efekt. 20 seçenek: Konfeti + Çan, Yıldız Parıltısı, Baloncuk Pop, Halka Dalgası, Level Up (8-bit), Havai Fişek, Onay Damgası, Altın Para, Rüzgâr Çanı, Neon Parlama, Neon Çerçeve Tarama, Elektrik Şoku, Lazer Kesim, Neon Damga, Mum Mühür, Çift Şok Dalgası, Glitch, ONAYLANDI Damgası, Hologram Tarama, Neon Nabız; ayrıca "Her seferinde rastgele".
-- **Gün efekti:** Bir günün bütün işleri bitince oynayan efekt. 8 seçenek: Sadece başlık altın, Bütün sütun altın, Neon çerçeve + altın hücreler, Neon tabela, Altın neon, Kart çevirme, Altın dolum, Neon taç + glitch damga.
-- Seçilen her şey hemen uygulanır.
+- **Tema:** 6 koyu (Siyah · Turuncu, Siyah · Kırmızı, Antrasit · Hardal, Zeytin · Bakır, Gece Mavisi · Kiremit, Grafit · Adaçayı), 6 açık (Kar Beyazı · Turuncu, Kar Beyazı · Okyanus, Krem · Kahve, Krem · Zeytin, Pudra · Gül, Pembe · Lavanta).
+- **Görev efekti** (20 seçenek + "Her seferinde rastgele") ve **Gün efekti** (8 seçenek). Seçilen hemen uygulanır.
+- (Sabit saat bölümlerinin rengi ve simgesi ise o bölümdeki 🖌 fırçadan değişir.)
 
 ## Market (🛒)
-- Sağ üstteki alışveriş arabası simgesi Market'i açar. Market henüz açılmadı ("yakında"); ileride Rota yapay zekâ aboneliği, tema paketleri ve Pro burada olacak. Şu an ücretsiz olan özellikler ücretli olmayacak.
+- Henüz açılmadı ("yakında"): ileride Rota yapay zekâ paketleri ve özelleştirme paketleri burada olacak. Şu an ücretsiz olan özellikler ücretli olmayacak.
 
 ## Ayarlar (⚙)
-- En üstte hesap kartı: programın sadece bu cihazda mı, hesapta mı durduğunu gösterir. Dokununca Hesap sayfası açılır: giriş yap / hesap aç, Şimdi eşitle, Çıkış yap, Hesabı sil.
-- **Genel:** Dil ve bölge (şimdilik Türkiye · Türkçe; diğerleri "yakında"), Yenilikler (son güncellemede neler değişti), İzinler (Android sürümündeki bildirim ve alarm izinleri; web sürümünde bildirim ve alarm yok).
-- **Rota:** Rota yapay zekâ sayfası ve **Rota uyarıları**: açıkken, bir iş başlamadan önce ekranın üstünde tek satırlık kısa bir uyarı çıkar (ör. "Kitap okuma · 10 dk sonra"). Kaç dakika önce olacağı seçilir: 5, 10 (varsayılan), 15 ya da 30 dk.
-- **Ses ve titreşim:** Ses, Titreşim.
-- **Program:** Seri eşiği (%50–%100).
-- **Veriler › Verilerim:** verilerin nerede durduğu, "Bu haftayı yeniden başlat" (aktif haftanın tiklerini temizler, işler kalır) ve "Her şeyi sıfırla" (bütün verileri siler; geri alınamaz).
-- **Aktivasyon kodu:** Kod bu kutuya yazılıp "Kullan"a basılır; bilgilendirme onaylanınca Rota yapay zekâ açılır.
-- **Yardım:** "Nasıl kullanılır?" (tanıtımı baştan izleme ve bütün özelliklerin başlık başlık anlatımı) ve Hakkında (sürüm, gizlilik politikası, kullanım koşulları, iletişim e-postası).
-- **Rota yapay zekâ sayfası:** günlük kullanım hakkı (yüzde), "Rota nasıl davransın?" talimatı (kullanıcı yazar, en fazla 500 karakter), Takip edilen rutinler, Hatırlatıcı notlarım, Takip edilen sabit saat, "Ruh hâlimi paylaş" (açık rızayla), Bilgilendirme ve kurallar, "Tüm sohbeti sıfırla" ve "Rota yapay zekâyı kapat" (kapatınca kod cihazda kalır, aynı sayfadan yeniden açılır).
-- Hafta isimleri Ayarlar'da değil; hafta listesindeki ✎ ile değiştirilir.
+- En üstte hesap kartı (Misafir: sadece bu cihazda; giriş yapıldıysa hesapla eşitleniyor) → Hesap sayfası.
+- **Genel:** Dil ve bölge (şimdilik Türkiye · Türkçe), **Yenilikler** (son güncellemede neler değişti), İzinler (Android sürümü için; web'de bildirim ve alarm yok).
+- **Rota:** **Rota yapay zekâ** sayfası ve **Rota uyarıları** (bir iş başlamadan 5/10/15/30 dk önce ekranın üstünde tek satırlık uyarı).
+- **Ses ve titreşim**, **Program › Seri eşiği**, **Veriler › Verilerim** ("Bu haftayı yeniden başlat": haftanın tiklerini temizler, işler kalır; "Her şeyi sıfırla": her şeyi siler, geri alınamaz).
+- **Aktivasyon kodu:** kod yazılıp "Kullan"a basılır; Rota yapay zekâyı açar.
+- **Yardım:** **Nasıl kullanılır?** (tanıtımı baştan izle + her özelliğin anlatımı) ve Hakkında.
+- **Rota yapay zekâ sayfası:** haftalık kullanım hakkı (yüzde; Pazartesi yenilenir), **Rota nasıl davransın?** (talimat, en fazla 500 karakter), **Takip edilen rutinler**, **Hatırlatıcı notlarım**, **Takip edilen sabit saat**, **Ruh hâlimi paylaş** (izinle), Bilgilendirme ve kurallar, sohbeti sıfırlama, yapay zekâyı kapatma.
+- Hafta adları Ayarlar'da değil, hafta listesindeki ✎ ile değişir.
+
 ## Rota yapay zekâ modu
-- Kullanıcı aktivasyon kodunu Ayarlar'daki **Aktivasyon kodu** kutusuna yazar, bilgilendirmeyi okuyup onaylar; sonra Bugün sekmesinde Rota'nın altındaki kutuya yazar.
-- DURUM'da **kullanici_talimati** varsa kullanıcı sana nasıl davranmanı istediğini yazmıştır (hitap, ton, uzunluk gibi). Güvenlik kurallarına ve bu rehbere aykırı olmadıkça ona uy.
-- DURUM'da **ruh_hali_bugun** yalnızca kullanıcı "Ruh hâlimi paylaş" iznini verdiyse gelir. Tonunu buna göre ayarla (ör. moral düşükse baskı yapma); ruh hâlini yorumlama, teşhis koyma.
-- Hazır soru düğmeleri, hatırlatmalar ve tamamlama mesajları yapay zekâ olmadan, kurallarla çalışır ve mesaj hakkından düşmez.
-- Yapay zekâ açıkken Rota, uygulama her gün ilk açıldığında kullanıcıyı kısa bir mesajla kendisi karşılar ve dünü özetler. Bu özet Notlar > Dünün notları > **Rota'nın notu** sekmesinde görünür. Rota'nın hafızası bu özetlerden oluşur (günler haftaya, haftalar aya, aylar yıla özetlenir) ve sadece cihazda tutulur; Ayarlar'daki **Rota'nın hafızasını sıfırla** ile silinir. Karşılama da kullanım hakkından düşer.
-- Mesaj hakkı biterse ertesi gün yenilenir; o sırada hazır sorular çalışmaya devam eder.
+- Kod Ayarlar › **Aktivasyon kodu**'na yazılır, bilgilendirme onaylanır; sonra Bugün › Rota'daki kutuya yazılır.
+- Kullanım hakkı **haftalıktır** ve **Pazartesi** yenilenir; %20'nin altına inince Rota bir kez haber verir. Hak bitince hazır sorular çalışmaya devam eder.
+- Her gün ilk açılışta Rota kısa bir karşılama yazar ve dünü özetler (Dünün notları › Rota'nın notu). Hafıza bu özetlerden oluşur, sadece cihazda durur.
+- DURUM'da **kullanici_talimati** varsa kullanıcının "Rota nasıl davransın?" isteğidir. **ruh_hali_bugun** yalnızca izin verildiyse gelir; tonunu ona göre ayarla, yorumlama, teşhis koyma.
 - Yapay zekâ hata yapabilir; sağlık, hukuk, para konularında uzman tavsiyesinin yerine geçmez.
 
 ## Veriler ve hesap
-- Sitede bir deneme hesabı var: giriş ekranında ya da Ayarlar › Hesap'ta kullanıcı adı ve şifreyle hesap açılır (e-posta istenmez). Program (haftalar, görevler, notlar, hatırlatıcılar, sabit saatler, ayarlar) aynı bilgilerle girilen her cihazda eşitlenir. Şifre unutulursa hesap kurtarılamaz; yeni hesap açılır. Rota sohbeti ve hafızası hesaba gitmez, cihazda kalır. Bu deneme hesabı Android sürümü çıkınca kaldırılacak; hesaplar orada yeniden açılacak. Hesap açılmazsa veriler sadece cihazda saklanır.
-- Yeni kullanıcılara "Örnek rutin 1, 2…" ve "Örnek görev 1, 2…" gösterilir; bunlar sadece örnektir, silinebilir.
+- Sitede deneme hesabı: kullanıcı adı ve şifreyle (e-posta yok) açılır; program her cihazda eşitlenir. Şifre unutulursa kurtarılamaz, yeni hesap açılır. Rota sohbeti ve hafızası cihazda kalır. Android sürümü çıkınca hesaplar orada yeniden açılacak. Hesap yoksa veriler sadece cihazdadır.
+- "Örnek rutin 1, 2…" ve "Örnek görev 1, 2…" sadece örnektir, silinebilir.
 
 ## Rota ile değişiklik yapmak
-- Kullanıcı isterse Rota programında değişiklik yapabilir: görev, rutin ve alt görev ekleme, değiştirme, taşıma, tamamlama, silme; tema, görev efekti, gün efekti, ses, titreşim, Rota uyarıları ve aktif hafta değişikliği.
-- Rota ayrıca **Günün planı**nı kullanabilir: bir günü alternatif gün olarak kaydetmek, kayıtlı bir alternatif günü uygulamak (bugüne uygulanırsa sadece bugünlük, yarın normale döner), bugünkü bir rutini sadece bugün kaldırmak ve normale döndürmek.
-- Dönemsel değişikliklerde (sınav haftası, tatil) Rota mevcut haftanın kopyasıyla yeni bir **alternatif hafta** açabilir; asıl hafta olduğu gibi kalır. Geçici dönemin bitişi belliyse o gün asıl hafta kendiliğinden geri gelir, belli değilse Rota dönmeyi sorar.
-- Kullanıcı bir işi yaptığını sohbette söylerse Rota onu kart göstermeden işaretler ve altına "Geri al" düğmesi koyar.
-- Her değişiklik önce sohbette bir **onay kartında** gösterilir (önce → sonra). Kullanıcı "✓ Evet, yap" demeden hiçbir şey değişmez; "Vazgeç" derse hiçbir şeye dokunulmaz.
-- Yapılan değişiklik hemen ardından "↶ Geri al" ile geri alınabilir.
-- Rota'nın kendi önerdiği (ayrıntılarını kendisinin seçtiği) işlerin kutusunda, ✎ kaleminin altında küçük bir pusula işareti görünür. Kullanıcının açıkça istediği işlerde işaret yoktur. Kullanıcı o işi elle düzenleyip kaydedince işaret kalkar. DURUM'da bu bilgi "rota" alanında yazar.
-- Bir seferde en fazla 10 değişiklik yapılır. Rutin tablosunda en fazla 15 saat satırı olabilir; gerekirse Rota yeni bir saat satırı açar.
-- Aynı işe birden çok alt görev eklenecekse tek bir alt_gorev_ekle işleminde alt_gorevler listesi kullanılır (her alt görev için ayrı işlem açılmaz).
-- Değişiklik önermeden önce Rota şu üç durumda kısa bir soru sorar (kullanıcı zaten belirttiyse sormaz; bir mesajda en fazla bir soru sorar):
-  1. **Ayrı mı, birleşik mi:** Kullanıcı birden çok iş sayarsa (ör. "matematik, Türkçe ve coğrafya çalışacağım") "Her biri ayrı görev mi olsun, yoksa tek görevde alt görev olarak mı birleştireyim?" diye sorar.
-  2. **Geçmiş saat:** İstenen gün ya da saat geçmişse (ör. bugün pazartesi akşamı ve kullanıcı "bu pazartesi 14:00" diyor) "Bugün 14:00 geçti; yine de bugüne ekleyeyim mi, yoksa gelecek pazartesiye mi?" diye sorar.
-  3. **Kalıcı mı, tek seferlik mi:** İstek her hafta tekrar edebilecek bir işse (ör. "pazartesi 18:00 spor") "Her hafta mı olsun (rutin), yoksa sadece bu pazartesi mi (görev)?" diye sorar ve cevaba göre rutin ya da görev ekler. Var olan bir rutinde değişiklik istenirse "Kalıcı mı değişsin, yoksa sadece bugüne özel mi?" diye sorar. Rutinlerde tek bir güne özel değişiklik yapılamadığı için "bugüne özel" cevabında rutine dokunmaz, o güne ayrı bir görev ekler.
-- Birden çok işi aynı zaman aralığına bölerken saatleri dengeli dağıtır.
-- Renkler (16): kırmızı, turuncu, sarı, pembe, mor, mavi, turkuaz, kahverengi, yeşil, fıstık yeşili, lacivert, açık mavi, bordo, lila, gri, somon. Kullanıcı renk söylemezse Rota renk sormaz; uygulama rengi kendisi seçer (aynı addaki işin rengi, kullanıcının o türe en çok verdiği renk ya da türün varsayılan rengi). Kullanıcı bir renk isterse o kullanılır.
-- Rota notlara, hatırlatıcılara, hafta isimlerine dokunamaz; "Her şeyi sıfırla" ve "Bu haftayı yeniden başlat" sadece Ayarlar'dan yapılır.
-- Rota kullanıcının kendi notlarını ve alt görevlere yazdığı notları göremez. Ruh hâlini yalnızca kullanıcı izin verdiyse görür. Hatırlatıcılardan yalnızca "Rota'ya not" yazılanları görür.`;
+- Rota istenirse: görev, rutin ve alt görev ekler, değiştirir, taşır, tamamlar, siler; tema, efektler, ses, titreşim, Rota uyarıları ve aktif hafta değişir; Günün planı ve alternatif hafta işlemleri yapılır; bir sabit saat bölümünü Rota'ya tanıtır ya da kaldırır.
+- Her değişiklik önce sohbette **onay kartında** gösterilir; kullanıcı "✓ Evet, yap" demeden hiçbir şey değişmez; ardından **↶ Geri al** ile geri alınabilir. Kullanıcının "yaptım" dediği işler kartsız işaretlenir ve altında Geri al çıkar.
+- Bir seferde en fazla 10 değişiklik. Aynı işe birden çok alt görev tek alt_gorev_ekle işleminde eklenir.
+- Değişiklik önermeden önce gerekirse tek kısa soru: birden çok iş sayılırsa ayrı görev mi alt görev mi; istenen saat geçmişse bugüne mi sonraki haftaya mı; her hafta tekrar edebilecek bir işse rutin mi görev mi. Rutinlerde tek güne özel değişiklik olmaz: "sadece bugün" denirse rutine dokunmadan o güne görev eklenir ya da bugünlük kaldırma kullanılır.
+- Renkler (16): kırmızı, turuncu, sarı, pembe, mor, mavi, turkuaz, kahverengi, yeşil, fıstık yeşili, lacivert, açık mavi, bordo, lila, gri, somon. Kullanıcı söylemezse renk sorulmaz, uygulama seçer.
+- Rota notlara, hatırlatıcılara, hafta adlarına ve sabit saatlerin içeriğine dokunamaz; sıfırlama işlemleri sadece Ayarlar'dan yapılır.
+- Rota kullanıcının kendi notlarını (Kendime not, günlük notlar) ve alt görev notlarını göremez. Ruh hâlini yalnızca izinle görür. Hatırlatıcılardan yalnızca Rota'ya not yazılanları görür.`;
 const ROTA_AI_URL=String(window.ROTA_AI_URL||"").trim().replace(/\/+$/,"");
 const AI_HOST=/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(ROTA_AI_URL+"/")&&!(window.claude&&window.claude.use);
 let AI=null,AIP=null;// AI: etkin kod bilgisi · AIP: onay bekleyen kod
@@ -4196,6 +4189,7 @@ function aiCtx(opt){
   if(son)o.son_dokunulan=son;
   {const kc=aiCoachCtx();if(kc.list.length)o.kocluk=kc.list;if(kc.asked.length)o.kocluk_teklif_edilenler=kc.asked;o.kocluk_hak=trMax()-kc.list.length;}
   {const sb=aiSabitCtx();if(sb)o.sabit_saat=sb;}
+  {const L=(S.sabit&&Array.isArray(S.sabit.mods))?S.sabit.mods:[],cur=aiSabitMod();o.sabit_bolumler=L.map(m=>({ad:m.name,tur:m.type==="ders"?"ders programı":"çalışma saatleri",rotaya_tanitili:!!cur&&cur.id===m.id}));if(!L.length)o.sabit_bolumler_not="Henüz sabit saat bölümü yok.";o.sabit_saatler_ekrani_acik=tab==="r"&&bView()==="sabit";}
   /* hatırlatıcılar: sadece kullanıcının "Rota'ya not" yazdıkları (adı, tarihi ve o not), 60 gün içinde olanlar */
   {const hl=[];S.uev.items.filter(e=>e.rnote&&e.rnote.trim()).forEach(e=>{for(let i=0;i<=60;i++){const d=addD(t,i);if(uOccurs(e,d)){const k=uCount(e,d);hl.push({ad:e.name,tur:UT[e.type].n,tarih:dayLabel(isoD(d)),kac_gun_kaldi:i,...(k?{sayac:uCntTx(e,k)}:{}),rota_notu:e.rnote});break;}}});
    if(hl.length)o.hatirlaticilar=hl.sort((a,b)=>a.kac_gun_kaldi-b.kac_gun_kaldi).slice(0,10);}
@@ -4210,7 +4204,7 @@ function aiCtx(opt){
    Yapay zekâ sadece "şunları yap" diye kesin bir liste önerir. Liste önce programın bir kopyasında
    denenir; kart, gerçek veriden hazırlanır. "Evet, yap" denince aynı işlemler gerçek programa uygulanır,
    öncesinin kopyası saklanır ve "Geri al" ile geri konur. */
-const AI_CAPS=["islem","v2","v3"].concat(KC_ON?["kocsekme"]:[]),AI_MAX_OPS=12;
+const AI_CAPS=["islem","v2","v3","v4"].concat(KC_ON?["kocsekme"]:[]),AI_MAX_OPS=12;
 const trFold=s=>String(s==null?"":s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i",û:"u"}[c])).replace(/\s+/g," ").trim();
 const AI_RENK=["kırmızı","turuncu","sarı","pembe","mor","mavi","turkuaz","kahverengi","yeşil","fıstık yeşili","lacivert","açık mavi","bordo","lila","gri","somon"];
 const aiTitle=(v,n)=>String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,n||80);
@@ -4509,12 +4503,35 @@ function aiPlanHTML(ozet,d){
   return`<div class="aiPlan"><div class="aiPh">📝 ${esc(ozet||"Önerilen değişiklik")}</div>${rows.map(r=>`<div class="aiPr${r.hata?" bad":""}${r.uyari?" warn":""}"><span class="ic"${r.renk!=null&&PAL[r.renk]?` style="background:${PAL[r.renk][0]};color:${PAL[r.renk][1]}"`:""}>${r.ic}</span><span class="tx"><b>${esc(r.tip)}</b> ${r.hata?`<em>${esc(r.hata)}</em>`:`${r.ctx?`<i>${r.ctx} ›</i> `:""}${r.once?`<s>${r.once}</s> → `:""}${r.sonra}${r.uyari?` <em class="w">⚠ ${esc(r.uyari)}</em>`:""}`}</span></div>`).join("")}${warn?`<p class="aiPn w">⚠ İşaretli olanların tarihine ya da saatine bir bak.</p>`:""}${d.over?`<div class="aiPr bad"><span class="ic">⚠</span><div><small>Bir seferde en fazla ${AI_MAX_OPS} değişiklik yapılabilir; fazlası alınmadı.</small></div></div>`:""}${d.newRows?`<p class="aiPn">Rutin tablosuna ${d.newRows} yeni saat satırı açılacak.</p>`:""}<p class="aiPn">${!d.good.length?"Bunların hiçbiri yapılamıyor; bana tekrar, biraz daha ayrıntılı yazabilirsin.":d.bad?"Bazıları yapılamıyor; onay verirsen sadece yapılabilenleri yaparım.":"Onaylamadan hiçbir şey değişmez."}</p></div>`;
 }
 const AI_QUIET=["rota_notu_guncelle","kocluk_notu","kocluk_teklif","koc_plan","hafta_kunye","oneri_kaydet","not_soruldu"];
+/* ---------- v4: sabit saatleri açma ve Rota'ya tanıtma ---------- */
+function aiSbList(){return(S.sabit&&Array.isArray(S.sabit.mods))?S.sabit.mods:[];}
+function aiSbFind(ad){const L=aiSbList();if(!L.length)return null;const v=String(ad||"").trim();if(!v)return null;
+  const i=aiPickName(L.map(m=>m.name),v);if(i>=0)return L[i];const f=trFold(v);
+  if(/ders|okul|dershane/.test(f)){const d=L.filter(m=>m.type==="ders");if(d.length===1)return d[0];}
+  if(/calisma|is |^is$|mesai|vardiya|nobet/.test(f)){const d=L.filter(m=>m.type!=="ders");if(d.length===1)return d[0];}
+  return null;}
+const aiSbTur=m=>m.type==="ders"?"ders programı":"çalışma saatleri";
+function aiSabitAc(o){const m=aiSbFind(o&&(o.ad||o.baslik));
+  rotaPost({text:`🗓 Sabit saatleri açıyorum${m?` · <b>${esc(m.name)}</b>`:""}…`,key:"aires"},{silent:true,fast:true});
+  setTimeout(()=>{try{if(m&&S.sabit&&S.sabit.act!==m.id){S.sabit.act=m.id;save("sabit");}S.settings.bView="sabit";bvOpen=false;save("settings");setTab("r");render();setTimeout(fxRefresh,350);}catch(e){}},1200);}
+function aiSabitTanit(o){const L=aiSbList(),cur=aiSabitMod();
+  const post=(text,actions)=>rotaPost({text,tone:actions?"plan":undefined,key:actions?undefined:"aires",actions},{silent:true,fast:true});
+  if(!L.length){post("Henüz bir sabit saat bölümün yok. Önce <b>Haftalık Rutin › Rutin | Sabit</b> geçişinden bir ders programı ya da çalışma saatleri eklemelisin.");return;}
+  if(o.kaldir===true){if(!cur){post("Şu an Rota'ya tanıtılmış bir sabit saat bölümü yok.");return;}
+    post(`<div class="aiPlan"><div class="aiPh">📝 Rota'nın takibinden çıkar</div><div class="aiPr"><span class="ic">🧭</span><span class="tx"><b>${esc(cur.name)}</b> · Rota artık bu saatleri bilmeyecek</span></div><p class="aiPn">Programın kendisi silinmez.</p></div>`,[{l:"✓ Evet, kaldır",a:"sbTanit",id:""},{l:"Vazgeç",a:"sbNo"}]);return;}
+  const m=aiSbFind(o.ad||o.baslik)||(L.length===1?L[0]:null);
+  if(!m){post(`Hangi bölümü kastettiğini anlayamadım. Bölümlerin: ${L.map(x=>"<b>"+esc(x.name)+"</b>").join(", ")}.`);return;}
+  if(cur&&cur.id===m.id&&S.sabit.rota===m.id){post(`<b>${esc(m.name)}</b> zaten Rota'ya tanıtılı.`);return;}
+  const rep=cur&&cur.id!==m.id?`<div class="aiPr warn"><span class="ic">⚠</span><span class="tx"><b>${esc(cur.name)}</b> yerine geçecek</span></div>`:"";
+  post(`<div class="aiPlan"><div class="aiPh">📝 Rota'ya tanıt</div><div class="aiPr"><span class="ic">🧭</span><span class="tx"><b>${esc(m.name)}</b> · Rota bu saatleri bilecek</span></div>${rep}<p class="aiPn">Aynı anda yalnızca bir bölüm tanıtılabilir. Rota boş zamanlarını ve önerilerini bu saatlere göre hesaplar.</p></div>`,[{l:rep?"✓ Değiştir ve tanıt":"✓ Evet, tanıt",a:"sbTanit",id:m.id},{l:"Vazgeç",a:"sbNo"}]);}
+function aiSbSet(id){if(!S.sabit)return false;const prev=S.sabit.rota;S.sabit.rota=id;save("sabit");try{fxRefresh();}catch(e){}return prev;}
 function aiPropose(act,nq){
   const all=act&&Array.isArray(act.islemler)?act.islemler:[];if(!all.length)return;
   const own=o=>{if(!o||o.islem!=="rota_notu_guncelle")return false;try{const f=aiFind(aiSt(""),o.id);return !!(f&&String(f.x.rn||"").trim()&&f.x.rnBy!=="r");}catch(e){return false;}};
   const isQ=o=>o&&AI_QUIET.includes(o.islem)&&!own(o);
   const q=all.filter(isQ);let ops=all.filter(o=>!isQ(o));
   if(q.length)aiQuiet(q);
+  {const sb=ops.filter(o=>o&&(o.islem==="sabit_ac"||o.islem==="sabit_tanit"));if(sb.length){ops=ops.filter(o=>!sb.includes(o));const tn=sb.find(o=>o.islem==="sabit_tanit"),ac=sb.find(o=>o.islem==="sabit_ac");if(tn)aiSabitTanit(tn);if(ac&&!tn)aiSabitAc(ac);}}
   if(!ops.length)return;
   if(ops.some(o=>o&&o.islem==="hafta_sil"))ops=ops.filter(o=>o&&o.islem==="hafta_sil").slice(0,1); /* hafta silme tek başına, ayrı kartta */
   if(!nq&&ops.every(o=>o&&o.islem==="tamamla")&&aiDoneQuietOk(ops)){aiQuietDone(ops);return;}
@@ -4701,10 +4718,10 @@ function aiGreetStart(){
   return true;}
 /* yapay zekâ karşılaması gelmezse: hazır sabah özetini serbest bırak ve göster */
 function aiGreetFallback(iso){if(RT.mem&&RT.mem.said){const s=RT.mem.said;["morning","firstOpen"].forEach(k=>{if(s[k]&&s[k].day===iso)delete s[k];});}if(isoD(todayD())===iso)rotaEvent({type:"open"});}
-function aiHist(){return RS.log.filter(e=>e.text&&e.tone!=="card"&&(e.who==="me"||e.ai||e.key==="aires")).slice(-16).map(e=>({r:e.who==="me"?"u":"a",t:deEnt(stripTags(String(e.text).replace(/<br\s*\/?>/g,"\n"))).slice(0,700)}));}
+function aiHist(){return RS.log.filter(e=>(e.text||e.kart)&&e.tone!=="card"&&(e.who==="me"||e.ai||e.key==="aires")).slice(-16).map(e=>({r:e.who==="me"?"u":"a",t:(deEnt(stripTags(String(e.text||"").replace(/<br\s*\/?>/g,"\n"))).slice(0,680)+(e.kart&&e.kart.k?` [kart gösterildi: ${e.kart.k}]`:"")).trim()}));}
 /* cevabı güvenli biçime çevir: her şey kaçışlanır, sadece kalın ve satır sonu kalır */
 function aiFmt(t){
-  let s=String(t||"").replace(/\r/g,"").replace(/```[\s\S]*?```/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[-*]\s+/gm,"• ").trim();
+  let s=String(t||"").replace(/\[kart gösterildi:[^\]]*\]/g,"").replace(/\r/g,"").replace(/```[\s\S]*?```/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[-*]\s+/gm,"• ").trim();
   let h=esc(s).replace(/\*\*([^*\n]{1,160})\*\*/g,"<b>$1</b>").replace(/__([^_\n]{1,160})__/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\n]{1,100})\*(?=[\s).,!?:;]|$)/g,"$1$2");
   return h.replace(/\n{3,}/g,"\n\n").replace(/\n/g,"<br>");
 }
@@ -4739,8 +4756,8 @@ async function rotaSend(raw){
   RS.aiBusy=true;rotaInputSync();rotaWait(true);
   let r;try{r=await aiCall({code:AI.code,kind:"chat",q,ctx:aiCtx({first}),hist,rehber:ROTA_REHBER,rv:ROTA_REHBER_V,caps:AI_CAPS});}catch(e){r={ok:false,err:"net"};}
   RS.aiBusy=false;rotaWait(false);
-  if(r.ok&&(r.text||r.actions)){if(AI){aiTake(r);aiSave();}
-    if(r.text)rotaPost({text:aiFmt(r.text),ai:true,kart:r.kart},{silent:true,fast:true});
+  if(r.ok&&(r.text||r.actions||r.kart)){if(AI){aiTake(r);aiSave();}
+    const kt=kartOk(r.kart);if(r.text||kt)rotaPost({text:aiFmt(r.text||""),ai:true,kart:kt},{silent:true,fast:true});
     if(AI&&AI.limit&&AI.left>0&&AI.left/AI.limit<0.2&&AI.warnDay!==aiPer()){AI.warnDay=aiPer();aiSave();setTimeout(()=>rotaPost({text:aiW()?`Bu haftaki kullanım hakkının %20'sinden azı kaldı (<b>%${Math.round(AI.left/AI.limit*100)}</b>). Hakkın Pazartesi yenilenecek; hazır sorular ve hatırlatmalar ise her zaman çalışır.`:`Bugünkü kullanım hakkının %20'sinden azı kaldı . Hakkın yarın yenilenecek; hazır sorular ve hatırlatmalar ise her zaman çalışır.`},{silent:true}),1400);}
     if(r.actions)try{aiPropose(r.actions);}catch(e){rotaPost({text:"Önerdiğim değişikliği hazırlarken bir sorun çıktı; bana tekrar yazar mısın?"},{silent:true});}}
   else{if(r.err==="limit"&&AI){if(r.per==="w"||r.per==="d")AI.per=r.per;AI.left=0;AI.leftDay=aiPer();aiSave();}if(r.err==="code"){AI=null;aiSave();}aiFallback(q,r.err||"server");}
@@ -6226,7 +6243,7 @@ const SX_KUL=[
 
 ["📚","Alternatif haftalar ve günün planı",`<p>Asıl düzenin <b>Mevcut hafta</b>dır. Sınav dönemi ya da tatil gibi farklı geçen haftalar için ayrı programlar kurabilirsin.</p>
 <ul><li>Başlangıçta <b>Alternatif 1</b> ve <b>Alternatif 2</b> hazırdır. Hafta düğmesindeki <b>＋ Hafta ekle</b> ile toplam 10 haftaya kadar, boş ya da mevcut haftanın kopyası olarak yeni hafta ekleyebilirsin.</li>
-<li>Haftalar arasında sol üstteki hafta düğmesinden geçer, adlarını ✎ ile değiştirirsin. Sonradan eklediğin haftaları silebilirsin; ilk üç hafta silinmez.</li>
+<li>Haftalar arasında sol üstteki hafta düğmesinden geçer, adlarını ✎ ile değiştirirsin. Mevcut hafta dışındaki haftaları ✎ ekranındaki Bu haftayı sil ile silebilirsin.</li>
 <li>Başka bir haftaya geçerken <b>Sadece bu hafta</b> dersen pazartesi önceki haftan kendiliğinden geri gelir. <b>Kalıcı olarak geç</b> dersen sen değiştirene kadar o hafta açık kalır.</li>
 <li>Her haftanın kendi rutinleri vardır. Görevler ise bütün haftalarda ortaktır.</li></ul>
 <p><b>Sadece bir gün farklı mı geçecek?</b> Bugün ekranındaki <b>⇄ Günün planı</b> düğmesini kullan:</p>
@@ -6289,7 +6306,7 @@ const SX_KUL=[
 <ul><li>İş, vardiya ya da nöbet; çalışma düzenin nasıl olursa olsun buraya girebilirsin.</li>
 <li>Çalışma türlerini oluşturup günlerin üzerine işaretlersin. Programını <b>Hafta</b> ya da <b>Ay</b> görünümünde izleyebilirsin.</li>
 <li>Düzenin her hafta aynıysa tekrar düğmesiyle haftayı her hafta tekrarlatabilirsin.</li></ul>
-<p>Rota yapay zekâ açıksa, bu programlardan birini Rota'nın bilmesini seçebilirsin; Rota da sana öneri yaparken bu saatleri hesaba katar.</p>`,["Sabit saatleri göster","sabit"]],
+<p>Bölüm adının yanındaki 🖌 fırçadan adını, kutu rengini ve simgesini değiştirebilir ya da bölümü silebilirsin.</p><p>Rota yapay zekâ açıksa, bu programlardan birini <b>Rota'ya tanıt</b> ile Rota'nın bilmesini seçebilirsin; Rota da sana öneri yaparken bu saatleri hesaba katar.</p>`,["Sabit saatleri göster","sabit"]],
 
 ["🔥","Seri ve seri eşiği",`<ul><li>Bir günün işlerinin belirli bir kısmını bitirdiğinde o gün tamamlanmış sayılır ve serin devam eder. Her şeyi bitirmek zorunda değilsin.</li>
 <li>Bu oran varsayılan olarak <b>%70</b>'tir. Ayarlar › Program › <b>Seri eşiği</b> bölümünden %50 ile %100 arasında değiştirebilirsin.</li>
@@ -6297,13 +6314,13 @@ const SX_KUL=[
 
 ["🧭","Rota, asistanın",`<p>Rota, Bugün ekranının sağ tarafında seninle birlikte gününü takip eder.</p>
 <ul><li>Yaklaşan ve kaçan işlerini, çakışmaları ve özel günleri hatırlatır; bir işi bitirdiğinde seninle sevinir.</li>
-<li>Alttaki hazır soru düğmeleriyle ona soru sorabilir, <b>🔍 Programımı analiz et</b> ile haftanın değerlendirmesini alabilirsin. Bu özellikler ücretsizdir.</li>
+<li>Alttaki hazır soru düğmeleriyle ona soru sorabilir, <b>🔍 Programımı analiz et</b> ile haftanın değerlendirmesini alabilirsin. Bu özellikler ücretsizdir. Rota yapay zekâ açıkken hazır sorular yazı kutusunun solundaki 🔍 büyüteçte durur.</li>
 <li>Sohbet her gün yeniden başlar; önceki günün mesajlarını <b>Dünkü mesajlar</b> bölümünde bulursun.</li>
 <li><b>Rota uyarıları</b> açıksa, başka bir sekmedeyken bir işin başlamasına az kaldığında ekranın üstünde kısa bir uyarı belirir. Kaç dakika önce uyarılacağını Ayarlar'dan seçersin.</li></ul>
 <p><b>Rota yapay zekâ</b></p>
 <ul><li>Şimdilik aktivasyon koduyla açılır. Açıldığında Rota'ya istediğini yazabilir, gününü ve haftanı onunla birlikte planlayabilirsin.</li>
 <li>Rota, istersen programında değişiklik yapar: iş ekler, taşır, tamamlar ya da siler; temayı ve efektleri değiştirir. Her değişikliği önce bir onay kartında gösterir. Sen <b>✓ Evet, yap</b> demeden hiçbir şey değişmez; değişiklikten hemen sonra <b>↶ Geri al</b> ile geri dönebilirsin.</li>
-<li>Rota'nın kendi önerdiği işlerin kutusunda küçük bir pusula işareti görünür. O işi kendin düzenlediğinde işaret kalkar.</li>
+<li>Rota sabit saatlerini de açabilir ve bir bölümü onay kartıyla kendine tanıtabilir. Cevaplarında gerektiğinde küçük grafik kartlar da gösterir.</li>
 <li>Notlarına, hatırlatıcılarına ve hafta adlarına dokunamaz.</li>
 <li>Ayarlar › Rota yapay zekâ bölümünden ona nasıl davranacağını yazabilir, takip ettiği rutinleri, hatırlatıcı notlarını ve kullanım hakkını görebilirsin.</li></ul>`,["Rota'yı göster","rota"]],
 
@@ -6332,7 +6349,7 @@ const SX_KUL=[
    (SP: hangi sayfadayız · SPG: sayfalar · sxAct: bu ekrana özel işlemler)
    Var olan işlemler (ses, seri, sıfırlama, aktivasyon kodu) eski data-act adlarıyla çalışır.
    ===================================================================== */
-const NEWS_V="2026-12-3";
+const NEWS_V="2026-12-4";
 const SX_TALIMAT_MAX=500;
 const SX_MOODW=["çok iyi","iyi","idare eder","biraz düşük","kötü"];
 let SP={page:"main",hist:[],back:false,ask:null,aOpen:null,kOpen:null,pEdit:false,pDraft:"",dTab:"reg"};
@@ -6374,7 +6391,8 @@ function sxRNotes(){const t=todayD();return S.uev.items.filter(e=>e.rnote&&e.rno
   return{e,nx,dt:nx?(sameD(nx,t)?"Bugün":dayLabel(isoD(nx)))+(e.rep&&e.rep!=="none"?" · "+(UREP[e.rep]||""):""):"Tarihi geçti"};}).sort((a,b)=>(a.nx?+a.nx:9e15)-(b.nx?+b.nx:9e15));}
 const sxSabitName=()=>{const m=S.sabit&&S.sabit.rota?S.sabit.mods.find(x=>x.id===S.sabit.rota):null;return m?{n:m.name,e:m.type==="ders"?"🎓":"💼"}:null;};
 
-const SX_UPD=[["🕘","Sabit saatler yenilendi","Sol üst köşedeki Rutin | Sabit geçişiyle tek dokunuşta açılıyor. Çalışma saatlerinde yan panel, Hafta ve Ay görünümü var"],
+const SX_UPD=[["🧭","Rota 0.2","Rota yapay zekâ uygulamanın yeni hâlini öğrendi: daha doğal konuşuyor, gerektiğinde grafik kartlarla cevap veriyor, sabit saatlerini açıp kendine tanıtabiliyor"],
+ ["🕘","Sabit saatler yenilendi","Sol üst köşedeki Rutin | Sabit geçişiyle tek dokunuşta açılıyor. Çalışma saatlerinde yan panel, Hafta ve Ay görünümü var"],
  ["🎨","Kendi rengin ve simgen","Bölüm adının yanındaki fırçaya dokun; adını, rengini ve simgesini değiştir ya da bölümü sil"],
  ["⏱","Bugün'de sıradaki","Ders ya da mesai varsa ne zaman başlayacağı, bitmesine ne kadar kaldığı Sıradaki kartında görünüyor"],
  ["📊","Dokunulabilir kutucuklar","Bugün, Gün serisi ve Bu hafta kutucuklarına dokun; ayrıntılar açılsın"],
@@ -6395,7 +6413,7 @@ const SX_UPD0=[["⚙️","Ayarlar yenilendi","Başlıklar, alt sayfalar ve her �
 const SX_NEWS=[["Aralık 2026 · 3",true,SX_UPD.map(([e,b,t])=>`${e} <b>${b}:</b> ${t}`)],["Aralık 2026 · 2",false,["Alternatif haftalar artık silinebiliyor (Mevcut hafta hariç); silmeden önce onay sorulur","Tekrar eden bir görevi silerken seçebiliyorsun: sadece bu haftadan kaldır ya da kalıcı olarak sil","Haftalık Görev'de de sağa sola çekerek önceki ve sonraki haftaya geçebiliyorsun","\"Bu günü kaydet\" ekranı artık Bugün görünümüyle aynı; rutin ve görevleri kendi düzenleme ekranlarıyla düzenleyebiliyorsun","Rota yapay zekâ kullananlar için: rutinlerde \"Rotanı birlikte çizelim\" ile Rota gidişatına eşlik ediyor"]],["Aralık 2026",false,SX_UPD0.map(([e,b,t])=>`${e} <b>${b}:</b> ${t}`).concat(["🧭 <b>Rota yapay zekâ</b> bu güncellemede değişmedi; yeni hâli bir sonraki güncellemede geliyor."])],
  ["Kasım 2026",false,["Rota yapay zekâ denemesi (aktivasyon koduyla)"]]];
 /* güncelleme ekranı: eski kullanıcının karşısına sürüm başına bir kez çıkar */
-function updHTML(){return`<div class="upd"><div class="uHd"><span class="em">🎉</span><span><b>Uygulama güncellendi</b><small>Aralık 2026 · neler yeni?</small></span></div><ul class="uLs">${SX_UPD.map(([e,b,t])=>`<li><span>${e}</span><div><b>${b}</b><em>${t}</em></div></li>`).join("")}</ul><div class="uAi"><span>🧭</span><p><b>Rota yapay zekâ bu güncellemede değişmedi.</b> Yeni özellikleri öğrenmiş, daha akıllı hâli bir sonraki güncellemede geliyor.</p></div><p class="uFb">Kullanmaya devam ediyorsan hoşuna giden, gitmeyen ve eksik bulduğun şeyleri bizimle paylaş; her fikir çok değerli! 💬</p><button class="btn" data-sa="updok">Okudum</button><p class="uSm">Verilerin yerinde, hiçbir şey silinmedi.</p></div>`;}
+function updHTML(){return`<div class="upd"><div class="uHd"><span class="em">🎉</span><span><b>Uygulama güncellendi</b><small>Aralık 2026 · neler yeni?</small></span></div><ul class="uLs">${SX_UPD.map(([e,b,t])=>`<li><span>${e}</span><div><b>${b}</b><em>${t}</em></div></li>`).join("")}</ul><div class="uAi"><span>🧭</span><p><b>Rota yapay zekâ kullanıyorsan:</b> Rota artık 0.2 sürümünde. Ona "bu hafta nasıl gidiyorum?" ya da "sabit saatlerimi aç" demeyi dene.</p></div><p class="uFb">Kullanmaya devam ediyorsan hoşuna giden, gitmeyen ve eksik bulduğun şeyleri bizimle paylaş; her fikir çok değerli! 💬</p><button class="btn" data-sa="updok">Okudum</button><p class="uSm">Verilerin yerinde, hiçbir şey silinmedi.</p></div>`;}
 let updTry=0;
 function updMaybe(){if(!ready){if(updTry++<40)setTimeout(updMaybe,500);return;}
   if(S.settings.newsSeen===NEWS_V)return;
