@@ -1625,12 +1625,14 @@ td.c .nb,.tk .nb{position:absolute;bottom:3px;right:5px;font-size:11px;line-heig
 .kSeg{display:flex;gap:2px;margin-left:auto;background:var(--bg);border-radius:9px;padding:2px}
 .rM .kt .kSeg button{border:none;background:none;color:var(--mut);font:900 11px var(--font);padding:4px 10px;border-radius:7px;cursor:pointer;width:auto;margin:0}
 .rM .kt .kSeg button.on{background:var(--surf);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.kYw{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.kt[data-k="yogunluk"]{container-type:inline-size}
+.kYw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .kYw .c{border-radius:11px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
-.kYw .c .d{font:900 10.5px var(--font);opacity:.85}.kYw .c b{font:900 21px/1.05 var(--font)}.kYw .c small{font:800 9.5px var(--font);opacity:.85}
+.kYw .c .d{font:900 clamp(8.5px,3.4cqw,10.5px) var(--font);opacity:.85;white-space:nowrap}.kYw .c b{font:900 clamp(13px,6.4cqw,21px)/1.05 var(--font);white-space:nowrap}.kYw .c small{font:800 clamp(8px,3cqw,9.5px) var(--font);opacity:.85;white-space:nowrap}
 .kYw .c.t{box-shadow:0 0 0 2px var(--surf),0 0 0 3.5px var(--g2)}
 .kYw .c .sb{margin-top:4px;font:900 9px var(--font);white-space:nowrap;padding:1px 4px;border-radius:999px;background:rgba(0,0,0,.22)}
-.kYs{display:flex;gap:6px;margin-top:10px}.kYs div{flex:1;background:var(--bg);border-radius:10px;padding:7px 9px;font:900 13px var(--font);min-width:0}.kYs small{display:block;font:800 10px var(--font);color:var(--mut)}
+.kYs{display:flex;gap:6px;margin-top:10px}.kYs div{flex:1;background:var(--bg);border-radius:10px;padding:7px 9px;font:900 13px var(--font);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:330px){.kYs{flex-direction:column;gap:5px}.kYs div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.kYs small{display:inline}.kYw .c .sb{display:none}}.kYs small{display:block;font:800 10px var(--font);color:var(--mut)}
 .kMh{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .kMh .h{font:900 9.5px var(--font);color:var(--mut);text-align:center}
 .kMh span.c{position:relative;aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 10px/1 var(--font)}
@@ -1911,7 +1913,7 @@ function sampleTasks(){const m=mondayOf(todayD()),items=[];
 /* tek seferlik tam sıfırlama: eski sürümlerden hiçbir veri kalmaz, örneklerle temiz başlar */
 function fullReset(){
   S.settings=defaultSettings();S.weeks=[sampleWeek()].concat(blankWeeks(MAX_WEEKS-1));S.tasks=sampleTasks();
-  S.log={days:{},h:{}};S.notes={tags:[],days:{}};S.uev={items:[]};
+  S.log={days:{},h:{},n:{}};S.notes={tags:[],days:{}};S.uev={items:[]};
   S.days={items:[],ov:null};S.fixed=normFixed();S.sabit=normSabit();S.track=normTrack();KEYS.forEach(k=>save(k));applyTheme();zoom=1;applyZoom();
 }
 /* eskiden sürüm numarası değişince herkesin verisi silinirdi; kullanıcı verisi asla otomatik silinmesin diye kaldırıldı */
@@ -2322,12 +2324,14 @@ function itemsOf(d){
 }
 const statOf=l=>({t:l.length,d:l.filter(x=>x.done).length});
 /* günlük kayıt: seri ve haftalık oranlar için (buluta da yazılır) */
-function normLog(d){const o={days:{},h:{}};if(d&&d.h&&typeof d.h==="object"){Object.keys(d.h).filter(k=>IRE.test(k)).sort().slice(-70).forEach(k=>{const v=d.h[k];if(v&&typeof v==="object"){const r={};Object.entries(v).slice(0,60).forEach(([id,a])=>{if(Array.isArray(a)&&a.length===2)r[String(id).slice(0,60)]=[String(a[0]).slice(0,10),Math.max(0,Math.min(1439,a[1]|0))];});o.h[k]=r;}});}if(d&&d.days&&typeof d.days==="object"){Object.keys(d.days).filter(k=>IRE.test(k)).sort().slice(-200).forEach(k=>{const v=d.days[k];if(Array.isArray(v)&&v.length===2)o.days[k]=[Math.max(0,v[0]|0),Math.max(0,v[1]|0)];});}return o;}
-S.log={days:{},h:{}};
+function normLog(d){const o={days:{},h:{},n:{}};if(d&&d.n&&typeof d.n==="object"){Object.keys(d.n).filter(k=>IRE.test(k)).sort().slice(-70).forEach(k=>{const v=d.n[k];if(Array.isArray(v)&&v.length===2&&Array.isArray(v[0])&&Array.isArray(v[1]))o.n[k]=[v[0].slice(0,60).map(x=>String(x).slice(0,40)),v[1].slice(0,60).map(x=>String(x).slice(0,40))];});}if(d&&d.h&&typeof d.h==="object"){Object.keys(d.h).filter(k=>IRE.test(k)).sort().slice(-70).forEach(k=>{const v=d.h[k];if(v&&typeof v==="object"){const r={};Object.entries(v).slice(0,60).forEach(([id,a])=>{if(Array.isArray(a)&&a.length===2)r[String(id).slice(0,60)]=[String(a[0]).slice(0,10),Math.max(0,Math.min(1439,a[1]|0))];});o.h[k]=r;}});}if(d&&d.days&&typeof d.days==="object"){Object.keys(d.days).filter(k=>IRE.test(k)).sort().slice(-200).forEach(k=>{const v=d.days[k];if(Array.isArray(v)&&v.length===2)o.days[k]=[Math.max(0,v[0]|0),Math.max(0,v[1]|0)];});}return o;}
+S.log={days:{},h:{},n:{}};
 function updateLog(){
   const t=todayD(),iso=isoD(t),days=S.log.days;let ch=false;
   const st=statOf(itemsOf(t)),cur=days[iso];
   if(!cur||cur[0]!==st.t||cur[1]!==st.d){days[iso]=[st.t,st.d];ch=true;}
+  try{const L=itemsOf(t).filter(x=>x.src==="r"&&!isSampleName(x.n)),N=S.log.n||(S.log.n={}),pl=[...new Set(L.map(x=>trKey(x.n)))],dn=[...new Set(L.filter(x=>x.done).map(x=>trKey(x.n)))],v=[pl,dn];
+    if(JSON.stringify(N[iso])!==JSON.stringify(v)){N[iso]=v;const ks=Object.keys(N).sort();while(ks.length>70)delete N[ks.shift()];ch=true;}}catch(e){}
   // dün hiç kaydedilmemişse mevcut veriden doldur
   const y=addD(t,-1),yi=isoD(y);
   if(!days[yi]){const ys=statOf(itemsOf(y));days[yi]=[ys.t,ys.d];ch=true;}
@@ -3366,7 +3370,7 @@ function rotaCtx(){
 /* hafıza ve sohbet kaydı (cihazda) */
 const ROTA_RESET="1"; // artırılırsa herkesin Rota sohbeti ve hafızası bir kez temizlenir (programlara dokunmaz)
 function rotaLoad(){
-  if(lsGet("hp-rota-v")!==ROTA_RESET){["hp-rota-log","hp-rota-mem","hp-rota-intro","hp-rota-prev"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});lsSet("hp-rota-v",ROTA_RESET);}
+  if(lsGet("hp-rota-v")!==ROTA_RESET){["hp-rota-log","hp-rota-mem","hp-rota-intro","hp-rota-prev","hp-rota-gun"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});lsSet("hp-rota-v",ROTA_RESET);}
   try{RT.loadMem(JSON.parse(lsGet("hp-rota-mem")||"null"));}catch(e){}
   RS.day=isoD(todayD());
   try{const l=JSON.parse(lsGet("hp-rota-log")||"null");if(l&&Array.isArray(l.items)){if(l.day===RS.day)RS.log=l.items.filter(x=>x&&x.text).slice(-60);else rotaKeepPrev(l);}}catch(e){}
@@ -3612,7 +3616,7 @@ function kYog(p){const m=p&&p.m?1:0,t=todayD(),sbAd=kSbAd();
     const sc=N.map((n,i)=>n+SB[i]/120),hi=sc.indexOf(Math.max(...sc)),lo=sc.indexOf(Math.min(...sc)),ts=SB.reduce((a,b)=>a+b,0),ti=(t.getDay()+6)%7;
     return kBox("yogunluk",`<div class="ktH">${KI.grd}<b>Yoğunluk</b>${seg}</div><div class="ktS">Bu hafta · ${ts?"işler + sabit saatler":"günlük iş sayısı"}</div><div class="kYw">${DK.map((d,i)=>`<div class="c kLv${kLvl(sc[i])}${i===ti?" t":""}"><span class="d">${d}</span><b>${N[i]}</b><small>iş</small>${SB[i]?`<span class="sb">+${kHr(SB[i]).replace(" ","")}</span>`:""}</div>`).join("")}</div>${leg}
     ${ts?`<div class="ktL" style="margin-top:7px"><span>+sa = o günkü sabit saat${sbAd?` (${esc(sbAd)})`:""}</span></div>`:""}
-    <div class="kYs"><div>${N.reduce((a,b)=>a+b,0)} iş<small>${ts?"+ "+kHr(ts)+" sabit":"bu hafta toplam"}</small></div><div>${DAYS[hi]}<small>en yoğun gün</small></div><div>${DAYS[lo]}<small>en rahat gün</small></div></div>`);}
+    <div class="kYs"><div>${N.reduce((a,b)=>a+b,0)} iş<small>${ts?"+ "+kHr(ts)+" sabit":"bu hafta toplam"}</small></div>${Math.max(...sc)-Math.min(...sc)<.01?`<div>Her gün eşit<small>günlük yoğunluk</small></div>`:`<div>${DAYS[hi]}<small>en yoğun gün</small></div><div>${DAYS[lo]}<small>en rahat gün</small></div>`}</div>`);}
   const y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7;
   let h=DK.map(x=>`<span class="h">${x.slice(0,1)}</span>`).join("")+'<span class="o"></span>'.repeat(off);
   for(let i=1;i<=n;i++){const d=new Date(y,mo,i),N=nOf(d),sb=kSbMin(d);h+=`<span class="c kLv${kLvl(N+sb/120)}${sameD(d,t)?" t":""}${sb?" sf":""}">${i}<small>${N?N+" iş":"–"}</small></span>`;}
@@ -3946,6 +3950,7 @@ function rotaActionB(e,mid,i,kk){
     case "sbTanit":{const L=aiSbList(),m=a.id?L.find(x=>x.id===a.id):null;if(a.id&&!m){rotaPost({text:"Bu bölüm artık yok; istersen bana tekrar yaz."},{silent:true});return;}
       const old=aiSbSet(a.id?m.id:"");rotaPost({text:m?`✓ <b>${esc(m.name)}</b> Rota'ya tanıtıldı. Artık bu saatleri biliyorum.`:"✓ Tamam, sabit saatlerini artık takip etmiyorum.",key:"aires",actions:[{l:"↶ Geri al",a:"sbGeri",v:old==null?null:old}]},{silent:true,fast:true});return;}
     case "sbGeri":aiSbSet(a.v==null?null:a.v);rotaPost({text:"Geri aldım; sabit saat takibi eski hâline döndü.",key:"aires"},{silent:true,fast:true});return;
+    case "davGeri":{const a0=DAV_UNDO[a.k];if(a0){davSave(a0);delete DAV_UNDO[a.k];}rotaPost({text:"Geri aldım; notlarım eski hâline döndü.",key:"aires"},{silent:true,fast:true});return;}
     case "sbNo":rotaPost({text:"Tamam, hiçbir şeye dokunmadım.",key:"aires"},{silent:true,fast:true});return;
     case "aiCancel":if(AIPL[a.pid]){AIPL[a.pid].st="iptal";aiPlSave();}rotaPost({text:"Tamam, hiçbir şeye dokunmadım.",key:"aires"},{silent:true,fast:true});return;
     case "aiUndo":aiUndo(a.pid,false);return;
@@ -3962,7 +3967,7 @@ function rotaActionB(e,mid,i,kk){
 /* ---------- Rota uygulama rehberi ----------
    Yapay zekâya her mesajla giden uygulama bilgisi. Uygulamaya yeni bir özellik eklenince BURASI güncellenir;
    sunucuya dokunmak gerekmez. Kurallar (kişilik, sınırlar) sunucuda durur, burada değil. */
-const ROTA_REHBER_V="2026-12-09a";
+const ROTA_REHBER_V="2026-12-09b";
 const ROTA_REHBER=`# UYGULAMA REHBERİ: "Haftalık Program"
 Bu rehber uygulamanın bugünkü ekranlarını ve özelliklerini anlatır. Kullanıcı bir şeyin nasıl yapıldığını sorarsa buna dayanarak kısa ve adım adım anlat. Burada yazmayan bir özellik uydurma; emin değilsen "Bu uygulamada böyle bir özellik yok" ya da "Şu an bunu yapamıyorum" de.
 
@@ -4058,13 +4063,13 @@ Bu rehber uygulamanın bugünkü ekranlarını ve özelliklerini anlatır. Kulla
 - **Ses ve titreşim**, **Program › Seri eşiği**, **Veriler › Verilerim** ("Bu haftayı yeniden başlat": haftanın tiklerini temizler, işler kalır; "Her şeyi sıfırla": her şeyi siler, geri alınamaz).
 - **Aktivasyon kodu:** kod yazılıp "Kullan"a basılır; Rota yapay zekâyı açar.
 - **Yardım:** **Nasıl kullanılır?** (tanıtımı baştan izle + her özelliğin anlatımı) ve Hakkında.
-- **Rota yapay zekâ sayfası:** haftalık kullanım hakkı (yüzde; Pazartesi yenilenir), **Rota nasıl davransın?** (talimat, en fazla 500 karakter), **Takip edilen rutinler**, **Hatırlatıcı notlarım**, **Takip edilen sabit saat**, **Ruh hâlimi paylaş** (izinle), Bilgilendirme ve kurallar, sohbeti sıfırlama, yapay zekâyı kapatma.
+- **Rota yapay zekâ sayfası:** haftalık kullanım hakkı (yüzde; Pazartesi yenilenir), **Rota nasıl davransın?** (talimat, en fazla 500 karakter), **Takip edilen rutinler**, **Hatırlatıcı notlarım**, **Rota'nın bildikleri** (Rota'nın sohbetten not aldığı en fazla 12 kalıcı tercih; tek tek ya da hepsi silinebilir), **Takip edilen sabit saat**, **Ruh hâlimi paylaş** (izinle), Bilgilendirme ve kurallar, sohbeti sıfırlama, yapay zekâyı kapatma.
 - Hafta adları Ayarlar'da değil, hafta listesindeki ✎ ile değişir.
 
 ## Rota yapay zekâ modu
 - Kod Ayarlar › **Aktivasyon kodu**'na yazılır, bilgilendirme onaylanır; sonra Bugün › Rota'daki kutuya yazılır.
 - Kullanım hakkı **haftalıktır** ve **Pazartesi** yenilenir; %20'nin altına inince Rota bir kez haber verir. Hak bitince hazır sorular çalışmaya devam eder.
-- Her gün ilk açılışta Rota kısa bir karşılama yazar ve dünü özetler (Dünün notları › Rota'nın notu). Hafıza bu özetlerden oluşur, sadece cihazda durur.
+- Her gün ilk açılışta Rota kısa bir karşılama yazar ve dünü özetler (Dünün notları › Rota'nın notu). Gün içinde sohbetin eski kısmını kısa bir özette tutar; kullanıcının kalıcı tercihlerini ("şundan bahsetme", "sabahları çalışırım") **Rota'nın bildikleri**ne not alır (sohbette "🧠 Not aldım · Geri al" satırı çıkar). Hafıza sadece cihazda durur.
 - DURUM'da **kullanici_talimati** varsa kullanıcının "Rota nasıl davransın?" isteğidir. **ruh_hali_bugun** yalnızca izin verildiyse gelir; tonunu ona göre ayarla, yorumlama, teşhis koyma.
 - Yapay zekâ hata yapabilir; sağlık, hukuk, para konularında uzman tavsiyesinin yerine geçmez.
 
@@ -4151,6 +4156,18 @@ function aiSabitCtx(){try{
   if(D.rep&&D.rep.w&&D.rep.w.some(v=>v&&v!=="-")){const tk=D.rep.w.map((v,i)=>{const t=v&&v!=="-"&&(D.types||[]).find(x=>x.id===v);return t?DAYS[i]+" "+sbShTx(t):null;}).filter(Boolean);o.haftalik_tekrar=`${dayLabel(D.rep.from)} itibarıyla her hafta: ${tk.join(", ")}`;}
   o.aciklama="Listede olmayan günlerde çalışma yok. 'gunler' listeleri gün gün doğrudur; sayıları ve saatleri 'ozet' alanlarından al, kendin sayma.";
   return o;}catch(e){return null;}}
+/* Rota'ya hazır sayılar: uygulama hesaplar, Rota kendisi saymaz */
+function aiHazir(){const t=todayD(),mon=mondayOf(t),nm=nowMin(),L=itemsOf(t),st=statOf(L),pc=(d,n)=>n?"%"+Math.round(d/n*100):"";
+  const y=logDay(isoD(addD(t,-1))),wk=weekPct(mon),lw=weekPct(addD(mon,-7)),sk=streakInfo(),mm=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||"");return m?+m[1]*60+ +m[2]:null;};
+  const o={bugun:st.t?`${st.t} iş, ${st.d} tanesi bitti (${pc(st.d,st.t)})`:"bugün iş yok",
+    dun:y&&y[0]?`${y[0]} iş, ${y[1]} tanesi bitti (${pc(y[1],y[0])})`:"dün iş ya da kayıt yok",
+    bu_hafta:wk.t?`bugüne kadar ${wk.t} iş, ${wk.d} tanesi bitti (%${wk.p})`:"bu hafta henüz kayıt yok",
+    gecen_hafta:lw.p!=null?"%"+lw.p:"kayıt yok",seri:`${sk.cur} gün`+(sk.todayFull?" (bugün de sayıldı)":"")};
+  let cur=null,nx=null;L.forEach(x=>{if(x.done)return;const a=mm(x.s),b=mm(x.e);if(a==null)return;
+    if(a<=nm&&b!=null&&nm<b){if(!cur||a>cur.a)cur={x,a,b};}else if(a>nm&&a-nm<=30){if(!nx||a<nx.a)nx={x,a};}});
+  if(cur)o.su_an=`${cur.x.n} (${cur.x.s}–${cur.x.e}), bitmesine ${cur.b-nm} dk`;
+  if(nx)o.yaklasan=`${nx.x.n} · başlangıç ${nx.x.s} (${nx.a-nm} dk sonra)`;
+  return o;}
 function aiCtx(opt){
   const t=todayD(),iso=isoD(t),names=!AI||AI.names!==false,lex=S.settings.lex,CB=Asistan2.CAT_BY,s=S.settings,w=W();
   const turOf=(n,cat)=>{try{const g=Asistan2.catOf(n,{cat,lex});return g&&g.k&&g.k!=="diger"&&CB[g.k]?CB[g.k].l:"";}catch(e){return"";}};
@@ -4194,6 +4211,11 @@ function aiCtx(opt){
   {const hl=[];S.uev.items.filter(e=>e.rnote&&e.rnote.trim()).forEach(e=>{for(let i=0;i<=60;i++){const d=addD(t,i);if(uOccurs(e,d)){const k=uCount(e,d);hl.push({ad:e.name,tur:UT[e.type].n,tarih:dayLabel(isoD(d)),kac_gun_kaldi:i,...(k?{sayac:uCntTx(e,k)}:{}),rota_notu:e.rnote});break;}}});
    if(hl.length)o.hatirlaticilar=hl.sort((a,b)=>a.kac_gun_kaldi-b.kac_gun_kaldi).slice(0,10);}
   try{aiCtxV3(o);}catch(e){}
+  try{o.hazir_sayilar=aiHazir();}catch(e){}
+  try{const dv=davCtx();o.davranis_bellegi=dv.length?dv:"henüz not yok";const go=goLoad();if(go.t)o.bugunun_ozeti=go.t;}catch(e){}
+  {const ss={};["geciken_gorevler","aksayanlar","ertelenenler"].forEach(k=>{if(o[k]&&o[k].length)ss[k]=o[k];delete o[k];});
+   const hb=o.hafta_bilgisi;if(hb&&hb.donus_sorulabilir){ss.hafta_donusu={donulecek_hafta:hb.donulecek_hafta||""};delete hb.donus_sorulabilir;delete hb.donulecek_hafta;}
+   if(Object.keys(ss).length)o.sadece_sorulursa=ss;}
   {const hz0=hzLoad(),hz=hzCtx(hz0);if(hz)o.hafiza=hz;o.sayilar=aiSayilar();
    if(opt&&opt.first){const dn=hzDun();if(dn)o.dun=dn;}
    const kb=hzKarsBugun(hz0);if(kb)o.karsilama_bugun=kb;
@@ -4204,7 +4226,7 @@ function aiCtx(opt){
    Yapay zekâ sadece "şunları yap" diye kesin bir liste önerir. Liste önce programın bir kopyasında
    denenir; kart, gerçek veriden hazırlanır. "Evet, yap" denince aynı işlemler gerçek programa uygulanır,
    öncesinin kopyası saklanır ve "Geri al" ile geri konur. */
-const AI_CAPS=["islem","v2","v3","v4"].concat(KC_ON?["kocsekme"]:[]),AI_MAX_OPS=12;
+const AI_CAPS=["islem","v2","v3","v4","v5"].concat(KC_ON?["kocsekme"]:[]),AI_MAX_OPS=12;
 const trFold=s=>String(s==null?"":s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i",û:"u"}[c])).replace(/\s+/g," ").trim();
 const AI_RENK=["kırmızı","turuncu","sarı","pembe","mor","mavi","turkuaz","kahverengi","yeşil","fıstık yeşili","lacivert","açık mavi","bordo","lila","gri","somon"];
 const aiTitle=(v,n)=>String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,n||80);
@@ -4503,6 +4525,32 @@ function aiPlanHTML(ozet,d){
   return`<div class="aiPlan"><div class="aiPh">📝 ${esc(ozet||"Önerilen değişiklik")}</div>${rows.map(r=>`<div class="aiPr${r.hata?" bad":""}${r.uyari?" warn":""}"><span class="ic"${r.renk!=null&&PAL[r.renk]?` style="background:${PAL[r.renk][0]};color:${PAL[r.renk][1]}"`:""}>${r.ic}</span><span class="tx"><b>${esc(r.tip)}</b> ${r.hata?`<em>${esc(r.hata)}</em>`:`${r.ctx?`<i>${r.ctx} ›</i> `:""}${r.once?`<s>${r.once}</s> → `:""}${r.sonra}${r.uyari?` <em class="w">⚠ ${esc(r.uyari)}</em>`:""}`}</span></div>`).join("")}${warn?`<p class="aiPn w">⚠ İşaretli olanların tarihine ya da saatine bir bak.</p>`:""}${d.over?`<div class="aiPr bad"><span class="ic">⚠</span><div><small>Bir seferde en fazla ${AI_MAX_OPS} değişiklik yapılabilir; fazlası alınmadı.</small></div></div>`:""}${d.newRows?`<p class="aiPn">Rutin tablosuna ${d.newRows} yeni saat satırı açılacak.</p>`:""}<p class="aiPn">${!d.good.length?"Bunların hiçbiri yapılamıyor; bana tekrar, biraz daha ayrıntılı yazabilirsin.":d.bad?"Bazıları yapılamıyor; onay verirsen sadece yapılabilenleri yaparım.":"Onaylamadan hiçbir şey değişmez."}</p></div>`;
 }
 const AI_QUIET=["rota_notu_guncelle","kocluk_notu","kocluk_teklif","koc_plan","hafta_kunye","oneri_kaydet","not_soruldu"];
+/* ---------- Rota belleği: davranış belleği (kalıcı, en fazla 12 madde) + gün belleği (bugünün sohbet özeti) ---------- */
+const DAV_K="hp-rota-dav",DAV_MAX=12,GO_K="hp-rota-gun";
+function davLoad(){let a=[];try{a=JSON.parse(lsGet(DAV_K)||"[]");}catch(e){}if(!Array.isArray(a))a=[];const td=isoD(todayD());
+  return a.filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&(!x.son||!IRE.test(x.son)||x.son>=td)).slice(0,DAV_MAX);}
+function davSave(a){lsSet(DAV_K,JSON.stringify((a||[]).slice(0,DAV_MAX)));}
+function davCtx(){return davLoad().map((x,i)=>({no:i+1,metin:x.t,...(x.son?{gecerli:dayLabel(x.son)+" gününe kadar"}:{})}));}
+function aiBellek(ops){const a0=davLoad(),a=a0.map(x=>({...x})),td=todayD(),done=[];
+  const sonOf=g=>{const n=Math.round(+g);return n>0&&n<=365?isoD(addD(td,n-1)):null;};
+  ops.forEach(o=>{const tx=aiTitle(o.metin,140),no=Math.round(+o.no||0);
+    if(o.islem==="bellek_ekle"&&tx){if(a.some(x=>trFold(x.t)===trFold(tx)))return;if(a.length>=DAV_MAX)a.shift();a.push({t:tx,at:isoD(td),...(sonOf(o.sure_gun)?{son:sonOf(o.sure_gun)}:{})});done.push("🧠 Not aldım: "+esc(tx));}
+    else if(o.islem==="bellek_guncelle"&&tx&&no>=1&&no<=a.length){a[no-1]={t:tx,at:isoD(td),...(sonOf(o.sure_gun)?{son:sonOf(o.sure_gun)}:{})};done.push("🧠 Notumu güncelledim: "+esc(tx));}
+    else if(o.islem==="bellek_sil"&&no>=1&&no<=a.length){done.push("🧠 Unuttum: "+esc(a[no-1].t));a.splice(no-1,1);}});
+  if(!done.length)return;davSave(a);const k="dv"+rid();DAV_UNDO[k]=a0;
+  rotaPost({text:done.join("<br>"),key:"aires",actions:[{l:"↶ Geri al",a:"davGeri",k}]},{silent:true,fast:true});}
+const DAV_UNDO={};
+function goLoad(){let o=null;try{o=JSON.parse(lsGet(GO_K)||"null");}catch(e){}if(!o||typeof o!=="object")o={};const td=isoD(todayD()),yd=isoD(addD(todayD(),-1));
+  if(o.day!==td){const pv=o.day===yd&&o.t?{day:o.day,t:o.t}:(o.prev&&o.prev.day===yd?o.prev:null);o={day:td,t:"",upto:"",prev:pv};lsSet(GO_K,JSON.stringify(o));}
+  return o;}
+let goBusy=false;
+const goList=()=>RS.log.filter(e=>(e.text||e.kart)&&e.tone!=="card"&&(e.who==="me"||e.ai||e.key==="aires"));
+const goTx=e=>(deEnt(stripTags(String(e.text||"").replace(/<br\s*\/?>/g,"\n"))).slice(0,560)+(e.kart&&e.kart.k?` [kart gösterildi: ${e.kart.k}]`:"")).trim();
+function goMaybe(){if(!AI||!AI.code||goBusy)return;const o=goLoad(),L=goList();let st=0;
+  if(o.upto){const i=L.findIndex(e=>e.id===o.upto);st=i>=0?i+1:(o.t?Math.max(0,L.length-16):0);}
+  const old=L.slice(st,Math.max(st,L.length-16));if(old.length<8)return;
+  goBusy=true;aiCall({code:AI.code,kind:"gunozet",onceki:o.t||"",mesajlar:old.map(e=>({r:e.who==="me"?"u":"a",t:goTx(e)})),caps:AI_CAPS}).then(r=>{goBusy=false;
+    if(r&&r.ok&&r.ozet){const o2=goLoad();o2.t=String(r.ozet).slice(0,1100);o2.upto=old[old.length-1].id;lsSet(GO_K,JSON.stringify(o2));if(AI){aiTake(r);aiSave();}}}).catch(()=>{goBusy=false;});}
 /* ---------- v4: sabit saatleri açma ve Rota'ya tanıtma ---------- */
 function aiSbList(){return(S.sabit&&Array.isArray(S.sabit.mods))?S.sabit.mods:[];}
 function aiSbFind(ad){const L=aiSbList();if(!L.length)return null;const v=String(ad||"").trim();if(!v)return null;
@@ -4531,6 +4579,7 @@ function aiPropose(act,nq){
   const isQ=o=>o&&AI_QUIET.includes(o.islem)&&!own(o);
   const q=all.filter(isQ);let ops=all.filter(o=>!isQ(o));
   if(q.length)aiQuiet(q);
+  {const bl=ops.filter(o=>o&&/^bellek_(ekle|guncelle|sil)$/.test(o.islem));if(bl.length){ops=ops.filter(o=>!bl.includes(o));try{aiBellek(bl);}catch(e){}}}
   {const sb=ops.filter(o=>o&&(o.islem==="sabit_ac"||o.islem==="sabit_tanit"));if(sb.length){ops=ops.filter(o=>!sb.includes(o));const tn=sb.find(o=>o.islem==="sabit_tanit"),ac=sb.find(o=>o.islem==="sabit_ac");if(tn)aiSabitTanit(tn);if(ac&&!tn)aiSabitAc(ac);}}
   if(!ops.length)return;
   if(ops.some(o=>o&&o.islem==="hafta_sil"))ops=ops.filter(o=>o&&o.islem==="hafta_sil").slice(0,1); /* hafta silme tek başına, ayrı kartta */
@@ -4561,10 +4610,10 @@ const ON_K="hp-rota-oneri";
 function onLoad(){let L=[];try{L=JSON.parse(lsGet(ON_K)||"[]");}catch(e){}const lim=isoD(addD(todayD(),-30));return Array.isArray(L)?L.filter(x=>x&&x.k&&x.d>=lim):[];}
 function onAdd(arr){const L=onLoad().concat(arr);lsSet(ON_K,JSON.stringify(L.slice(-30)));}
 /* son 4 haftada planlanıp çoğunlukla yapılamayan rutinler (uygulamanın kayıtlarından) */
-function aiAksayan(){const t=todayD(),w=W(),H=(S.log&&S.log.h)||{},D=S.log.days||{},out=[];
-  Object.entries(w.cells).forEach(([k,c])=>{if(!c||isSampleName(c.title))return;const ck=k.split("|")[1];if(!/^d[0-6]$/.test(ck))return;const wi=+ck.slice(1);
-    let plan=0,done=0;for(let i=1;i<=28;i++){const d=addD(t,-i);if((d.getDay()+6)%7!==wi)continue;const iso=isoD(d);if(c.cr&&iso<c.cr)continue;if(!D[iso]||!D[iso][0])continue;plan++;if(H[iso]&&H[iso]["r:"+k])done++;}
-    if(plan>=3&&done*3<=plan){const r=rowOf(k.split("|")[0]);out.push({id:"r:"+k,ad:c.title,gun:DAYS[wi],saat:r&&r.start?r.start+(r.end?"–"+r.end:""):"saatsiz",son_haftalar:`${plan} kez planlandı, ${done} kez yapıldı`});}});
+function aiAksayan(){const t=todayD(),w=W(),N=(S.log&&S.log.n)||{},seen={},out=[];
+  Object.entries(w.cells).forEach(([k,c])=>{if(!c||isSampleName(c.title))return;const ck=k.split("|")[1];if(!/^d[0-6]$/.test(ck))return;const key=trKey(c.title);if(!key||seen[key])return;seen[key]=1;
+    let plan=0,done=0;for(let i=1;i<=28;i++){const v=N[isoD(addD(t,-i))];if(!v||!v[0].includes(key))continue;plan++;if(v[1].includes(key))done++;}
+    if(plan>=3&&done*3<=plan){const r=rowOf(k.split("|")[0]);out.push({id:"r:"+k,ad:c.title,saat:r&&r.start?r.start+(r.end?"–"+r.end:""):"saatsiz",son_4_hafta:`${plan} günde planlandı, ${done} gün yapıldı`});}});
   return out.slice(0,6);}
 function aiDonusHedef(){const m=W().meta||{},n=S.settings.weekNames;const i=m.geri?n.indexOf(m.geri):-1;return n[i>=0&&i!==S.settings.active?i:0];}
 function aiDonusDue(){const s=S.settings;if(s.active===0)return false;const m=W().meta||{};if(m.amac!=="gecici"||wkTmp())return false;
@@ -4572,7 +4621,7 @@ function aiDonusDue(){const s=S.settings;if(s.active===0)return false;const m=W(
   const due=m.bitis?iso>m.bitis:(m.acilis?gun(m.acilis)>=7:false);if(!due)return false;if(m.soruldu&&gun(m.soruldu)<7)return false;return true;}
 function aiHaftaBilgi(){const s=S.settings,T=wkTmp();
   const L=s.weekNames.map((n,i)=>{const m=(S.weeks[i]&&S.weeks[i].meta)||{},x={ad:n};if(i===s.active)x.aktif=true;if(i===0)x.asil=true;
-    if(m.amac)x.amac=m.amac==="gecici"?"geçici":"kalıcı";if(m.acilis)x.acilis=dayLabel(m.acilis);if(m.bitis)x.bitis=dayLabel(m.bitis);if(m.neden)x.neden=m.neden;if(m.son)x.son_kullanim=dayLabel(m.son);
+    if(m.amac)x.amac=m.amac==="gecici"?"geçici":"kalıcı";if(m.acilis)x.acilis=dayLabel(m.acilis);if(m.bitis)x.bitis=dayLabel(m.bitis);if(m.neden)x.neden=m.neden;if(m.son)x.en_son_kullanildigi_gun=dayLabel(m.son);
     if(T&&T.to===i&&s.weekNames[T.back])x.otomatik_donus=dayLabel(T.until)+" günü "+s.weekNames[T.back]+" geri gelir";return x;});
   const o={sinir:MAX_WEEKS,haftalar:L};if(aiDonusDue()){o.donus_sorulabilir=true;o.donulecek_hafta=aiDonusHedef();}return o;}
 function aiCtxV3(o){
@@ -4652,6 +4701,7 @@ function hzDun(){const t=todayD(),yi=isoD(addD(t,-1)),o={tarih:dayLabel(yi)},v=S
   if(S.settings.moodAi){const nd=S.notes.days[yi];if(nd&&nd.mood!=null)o.ruh_hali=SX_MOODW[nd.mood]||"";}
   const ch=(RS.prev||[]).filter(e=>e&&e.text&&e.tone!=="card"&&(e.who==="me"||e.ai)).slice(-10).map(e=>({kim:e.who==="me"?"kullanıcı":"Rota",metin:hzTx(e).slice(0,300)}));
   if(ch.length)o.sohbetin_sonu=ch;
+  try{const go=goLoad();if(go.prev&&go.prev.t)o.dunku_sohbet_ozeti=go.prev.t;}catch(e){}
   return Object.keys(o).length>1?o:null;}
 const hzHazir=()=>RS.log.filter(e=>e.who==="r"&&!e.ai&&e.key!=="aires"&&e.text&&e.tone!=="card"&&e.tone!=="note").slice(-3).map(e=>hzTx(e).slice(0,160));
 const hzKarsBugun=o=>{const k=(o||hzLoad()).kars.slice(-1)[0];return k&&k.k===isoD(todayD())?k.t:null;};
@@ -4679,6 +4729,7 @@ function aiGreetCtx(o,only,plan){const t=todayD(),iso=isoD(t),hide=AI&&AI.names=
   const c={simdi:dayLabel(iso)+" "+fmM(nowMin()),simdi_iso:iso,
     bugun:{is_sayisi:l.length,biten:l.filter(x=>x.done).length,...(f?{siradaki:(hide?"bir iş":f.n)+" "+f.s}:{}),...(l.some(x=>x.src==="g")&&!hide?{gorevler:l.filter(x=>x.src==="g").map(x=>x.n).slice(0,8)}:{})},
     sayilar:aiSayilar()};
+  try{c.hazir_sayilar=aiHazir();const dv=davCtx();if(dv.length)c.davranis_bellegi=dv;}catch(e){}
   if(only)c.sadece_ozet=true;
   const ev=evsOf(iso);if(ev.length)c.bugun.ozel_gun=ev.map(e=>e[0]).join(", ");
   const dn=hzDun();if(dn)c.dun=dn;
@@ -4758,6 +4809,7 @@ async function rotaSend(raw){
   RS.aiBusy=false;rotaWait(false);
   if(r.ok&&(r.text||r.actions||r.kart)){if(AI){aiTake(r);aiSave();}
     const kt=kartOk(r.kart);if(r.text||kt)rotaPost({text:aiFmt(r.text||""),ai:true,kart:kt},{silent:true,fast:true});
+    setTimeout(()=>{try{goMaybe();}catch(e){}},600);
     if(AI&&AI.limit&&AI.left>0&&AI.left/AI.limit<0.2&&AI.warnDay!==aiPer()){AI.warnDay=aiPer();aiSave();setTimeout(()=>rotaPost({text:aiW()?`Bu haftaki kullanım hakkının %20'sinden azı kaldı (<b>%${Math.round(AI.left/AI.limit*100)}</b>). Hakkın Pazartesi yenilenecek; hazır sorular ve hatırlatmalar ise her zaman çalışır.`:`Bugünkü kullanım hakkının %20'sinden azı kaldı . Hakkın yarın yenilenecek; hazır sorular ve hatırlatmalar ise her zaman çalışır.`},{silent:true}),1400);}
     if(r.actions)try{aiPropose(r.actions);}catch(e){rotaPost({text:"Önerdiğim değişikliği hazırlarken bir sorun çıktı; bana tekrar yazar mısın?"},{silent:true});}}
   else{if(r.err==="limit"&&AI){if(r.per==="w"||r.per==="d")AI.per=r.per;AI.left=0;AI.leftDay=aiPer();aiSave();}if(r.err==="code"){AI=null;aiSave();}aiFallback(q,r.err||"server");}
@@ -6389,9 +6441,9 @@ function sxTracked(){const w=W(),L=[];
 /* Rota'ya not yazılmış hatırlatıcılar ve sıradaki tarihleri */
 function sxRNotes(){const t=todayD();return S.uev.items.filter(e=>e.rnote&&e.rnote.trim()).map(e=>{let nx=null;for(let i=0;i<=400;i++){const d=addD(t,i);if(uOccurs(e,d)){nx=d;break;}}
   return{e,nx,dt:nx?(sameD(nx,t)?"Bugün":dayLabel(isoD(nx)))+(e.rep&&e.rep!=="none"?" · "+(UREP[e.rep]||""):""):"Tarihi geçti"};}).sort((a,b)=>(a.nx?+a.nx:9e15)-(b.nx?+b.nx:9e15));}
-const sxSabitName=()=>{const m=S.sabit&&S.sabit.rota?S.sabit.mods.find(x=>x.id===S.sabit.rota):null;return m?{n:m.name,e:m.type==="ders"?"🎓":"💼"}:null;};
+const sxSabitName=()=>{const m=aiSabitMod();return m?{n:m.name,e:m.type==="ders"?"🎓":"💼"}:null;};
 
-const SX_UPD=[["🧭","Rota 0.2","Rota yapay zekâ uygulamanın yeni hâlini öğrendi: daha doğal konuşuyor, gerektiğinde grafik kartlarla cevap veriyor, sabit saatlerini açıp kendine tanıtabiliyor"],
+const SX_UPD=[["🧭","Rota 0.2","Rota yapay zekâ uygulamanın yeni hâlini öğrendi: daha doğal ve kısa konuşuyor, gün boyunca sohbeti hatırlıyor, söylediğin tercihleri not alıyor, gerektiğinde grafik kartlarla cevap veriyor, sabit saatlerini açıp kendine tanıtabiliyor"],
  ["🕘","Sabit saatler yenilendi","Sol üst köşedeki Rutin | Sabit geçişiyle tek dokunuşta açılıyor. Çalışma saatlerinde yan panel, Hafta ve Ay görünümü var"],
  ["🎨","Kendi rengin ve simgen","Bölüm adının yanındaki fırçaya dokun; adını, rengini ve simgesini değiştir ya da bölümü sil"],
  ["⏱","Bugün'de sıradaki","Ders ya da mesai varsa ne zaman başlayacağı, bitmesine ne kadar kaldığı Sıradaki kartında görünüyor"],
@@ -6495,6 +6547,7 @@ const SPG={
   h+=`<div class="gh">Takip</div><div class="grp">`
    +sxRow({a:"go",v:"takip",ic:"📈",k:SXC.g,b:"Takip edilen rutinler",s:"Rota'nın gidişatını not aldığı rutinler",val:`${tr.length}/${trMax()}`})
    +sxRow({a:"go",v:"hnot",ic:"🧭",k:SXC.o,b:"Hatırlatıcı notlarım",s:"Hatırlatıcılarına yazdığın Rota'ya notlar",val:`${uRUsed(null)}/${URMAX}`})
+   +sxRow({a:"go",v:"dav",ic:"🧠",k:SXC.v,b:"Rota'nın bildikleri",s:"Sohbette söylediğin, Rota'nın aklında tuttuğu şeyler",val:`${davLoad().length}/${DAV_MAX}`})
    +`<div class="ssRow">${sxIc("🗓",SXC.b)}<span class="t"><b>Takip edilen sabit saat</b>${sb?`<span class="ssL"><span class="ssV">${sb.e} ${esc(sb.n)}</span><button class="tX" data-sa="ssask" aria-label="Takibi kaldır">✕</button></span>`:`<small>Yok · Rota'nın sabit saatlerinden birini bilmesini sağlayabilirsin</small>`}</span></div>`
    +(sb&&SP.ask==="ss"?`<div class="cIn">${sxConf(`<b>${esc(sb.n)}</b> programı artık Rota tarafından takip edilmeyecek. Rota günlük düzenini bilmeden öneri yapar. Programın kendisi silinmez.`,"no","ssok","Evet, kaldır",1)}</div>`:"")
    +sxRow({a:"mood",ic:"🙂",k:SXC.y,b:"Ruh hâlimi paylaş",s:"Rota ruh hâline göre davransın",tog:!!s.moodAi})
@@ -6515,6 +6568,12 @@ const SPG={
   h+=`<p class="note">Rota bu notları hatırlatırken ve öneri yaparken kullanır. Tarihi geçmiş tekrarsız hatırlatıcıların notları sayılmaz.</p>`;
   h+=L.length?`<div class="tkL">${L.map(({e,dt})=>`<div class="hn" style="--uc:${ucol(e)}"><div class="hnH"><span class="e">${uEm(e)}</span><span class="t"><b>${esc(e.name)}</b><small>${dt}</small></span><button class="tX" data-sa="hnedit" data-v="${e.id}" aria-label="Düzenle">✎</button><button class="tX" data-sa="hnask" data-v="${e.id}" aria-label="Notu sil">✕</button></div><p>🧭 ${esc(e.rnote)}</p></div>${SP.ask==="h:"+e.id?sxConf(`<b>${esc(e.name)}</b> için yazdığın Rota notu silinecek. Hatırlatıcının kendisi yerinde kalır.`,"no","hndel","Evet, sil",1):""}`).join("")}</div>`
    :`<div class="empty">Henüz Rota'ya not yazmadın. Bir hatırlatıcıyı açıp "Rota'ya not" ekleyebilirsin.</div>`;
+  return h;},
+ dav(){const L=davLoad();let h=sxHead("Rota'nın bildikleri",`${L.length}/${DAV_MAX}`);
+  h+=`<p class="note">Sohbette söylediğin ve Rota'nın sonraki günlerde de hatırlaması gereken şeyler (ör. "Kontrol'e takılma", "sabahları ders çalışırım"). Rota bunları kendisi not alır; en fazla ${DAV_MAX} madde tutar, yenisi gelince eskisini günceller. Süreli olanlar süresi bitince kendiliğinden silinir. Hepsi sadece bu cihazda durur.</p>`;
+  h+=L.length?`<div class="tkL">${L.map((x,i)=>`<div class="hn" style="--uc:${SXC.v}"><div class="hnH"><span class="e">🧠</span><span class="t"><b>${esc(x.t)}</b><small>${x.son?dayLabel(x.son)+" gününe kadar":dayLabel(x.at||isoD(todayD()))+" not alındı"}</small></span><button class="tX" data-sa="davdel" data-v="${i}" aria-label="Sil">✕</button></div></div>`).join("")}</div>`
+   +(SP.ask==="dvall"?sxConf("Rota'nın aklında tuttuğu bütün notlar silinecek.","no","davall","Evet, hepsini sil",1):`<button class="btn ghost" style="margin-top:12px;width:100%" data-sa="davallask">Hepsini sil</button>`)
+   :`<div class="empty">Rota henüz bir şey not almadı. Sohbette "bundan bahsetme", "sabahları çalışırım" gibi şeyler söylediğinde burada görünür.</div>`;
   return h;},
  bilgi(){return sxHead("Bilgilendirme ve kurallar","Rota yapay zekâ · deneme sürümü")+sxAcc(SX_BILGI,SP.aOpen,"aop")+`<p class="note">Rota geliştikçe bu bilgiler de güncellenecektir.</p>`;},
  riza(){return sxHead("Açık rıza metni")+SX_RIZA;},
@@ -6570,7 +6629,7 @@ function sxShow(k){
   if(k==="bugun"){toTab("b");sxFlash(".tdMain",1);return;}
   if(k==="mood"){toTab("b");sxFlash(".nMoods",0);return;}
 }
-function sxChatReset(){RS.log=[];RS.prev=[];RS.q=[];RS.showPrev=false;try{localStorage.removeItem("hp-rota-prev");}catch(e){}rotaSave();if(RS.el)rotaRedraw();}
+function sxChatReset(){RS.log=[];RS.prev=[];RS.q=[];RS.showPrev=false;try{localStorage.removeItem("hp-rota-prev");localStorage.removeItem("hp-rota-gun");}catch(e){}rotaSave();if(RS.el)rotaRedraw();}
 function sxAct(a,v){
   switch(a){
    case "updok":S.settings.newsSeen=NEWS_V;save("settings");closeSheet();break;
@@ -6597,7 +6656,10 @@ function sxAct(a,v){
    case "mood":if(S.settings.moodAi){S.settings.moodAi=false;S.settings.moodAiAt="";save("settings");SP.ask=null;drawSettings();toast("Ruh hâlin artık Rota'ya gönderilmiyor");}else{SP.ask=SP.ask==="mood"?null:"mood";drawSettings();}break;
    case "moodok":lsSet("hp-moodask","1");S.settings.moodAi=true;S.settings.moodAiAt=new Date().toISOString();save("settings");SP.ask=null;drawSettings();toast("Ruh hâlin Rota'yla paylaşılıyor");break;
    case "ssask":SP.ask="ss";drawSettings();break;
-   case "ssok":if(S.sabit){S.sabit.rota=null;save("sabit");}SP.ask=null;drawSettings();toast("Sabit saat takibi kaldırıldı");break;
+   case "davdel":{const a=davLoad();a.splice(+v,1);davSave(a);drawSettings();toast("Silindi");break;}
+   case "davallask":SP.ask="dvall";drawSettings();break;
+   case "davall":davSave([]);SP.ask=null;drawSettings();toast("Rota'nın notları silindi");break;
+   case "ssok":if(S.sabit){S.sabit.rota="";save("sabit");try{fxRefresh();}catch(e){}}SP.ask=null;drawSettings();toast("Sabit saat takibi kaldırıldı");break;
    case "task":SP.ask="t:"+v;drawSettings();break;
    case "tdel":{const k=String(SP.ask||"").slice(2),x=S.track.items[k];if(x){x.on=false;x.notes=[];x.goal="";x.since="";x.why="";x.tarz="";x.agr=[];save("track");delete KC[k];kcSave();kcDraw();}SP.ask=null;drawSettings();toast("Takip bırakıldı");break;}
    case "tedit":{const k=v,w=W();const ck=Object.keys(w.cells).find(kk=>trKey(w.cells[kk].title)===k);if(ck){openEditor(ck);break;}const t=S.tasks.items.find(x=>trKey(x.title)===k);if(t){openTaskEditor(t.id);break;}toast("Bu rutin bu haftada bulunamadı");break;}
@@ -6951,7 +7013,7 @@ case "tdelser":{const me=taskById(ted.id);if(!me||!me.sr)break;const sr=me.sr,d=
     case "resetask":setPending(a.dataset.w);drawSettings();break;
     case "resetno":setPending(null);drawSettings();break;
     case "resetweek":{const w=W();for(const k in w.cells){w.cells[k].done=false;w.cells[k].subs.forEach(s=>s.d=false);}save(wkey());setPending(null);closeSheet();render();toast(`${S.settings.weekNames[S.settings.active]} yeniden başladı ↺`);break;}
-    case "resetall":{S.settings=defaultSettings();S.weeks=blankWeeks(MAX_WEEKS);S.tasks={items:[]};S.log={days:{},h:{}};S.notes={tags:[],days:{}};nTf=null;S.uev={items:[]};S.fixed=normFixed();S.sabit=normSabit();S.days={items:[],ov:null};S.track=normTrack();KEYS.forEach(k=>save(k));setPending(null);applyTheme();closeSheet();editMode=false;render();toast("Her şey sıfırlandı");setTimeout(nextIntro,900);break;}
+    case "resetall":{S.settings=defaultSettings();S.weeks=blankWeeks(MAX_WEEKS);S.tasks={items:[]};S.log={days:{},h:{},n:{}};S.notes={tags:[],days:{}};nTf=null;S.uev={items:[]};S.fixed=normFixed();S.sabit=normSabit();S.days={items:[],ov:null};S.track=normTrack();KEYS.forEach(k=>save(k));setPending(null);applyTheme();closeSheet();editMode=false;render();toast("Her şey sıfırlandı");setTimeout(nextIntro,900);break;}
     case "subdel":readTitle();ed.subs.splice(+a.dataset.i,1);drawEditor();break;
     case "subadd":addSub();break;
     case "eddone":readTitle();ed.done=!ed.done;commitEditor();break;
