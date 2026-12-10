@@ -1,6 +1,6 @@
 // Haftalık Program — çevrimdışı çalışma
 // Yeni sürüm yüklediğinde aşağıdaki numarayı bir artır (v2, v3...) ki telefonlar güncellensin.
-const CACHE="haftalik-program-v23";
+const CACHE="haftalik-program-v24";
 const FILES=["./","./index.html","./manifest.webmanifest","./rota-ai.js","./favicon.svg","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
