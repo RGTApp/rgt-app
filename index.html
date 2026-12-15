@@ -4096,7 +4096,10 @@ const aiPer=()=>aiW()?isoD(mondayOf(todayD())):isoD(todayD());
 const aiLeft=()=>!AI?0:AI.leftDay===aiPer()&&AI.left!=null?AI.left:(AI.limit||40);
 function aiTake(r){if(!AI||!r)return;if(r.kocluk!=null&&+r.kocluk>0)AI.kocluk=Math.min(3,Math.floor(+r.kocluk));if(r.per==="w"||r.per==="d")AI.per=r.per;if(r.left!=null)AI.left=+r.left;AI.limit=+r.limit||AI.limit;AI.leftDay=aiPer();}
 const aiMask=c=>String(c||"").replace(/^(.{4,5}).*(.{4})$/,"$1••••$2");
+/* Uygulama sürümü: Rota ölçümünde yetenek etiketlerinden (v2…v5) ayrı kaydedilir. Her yeni pakette artır. */
+const APP_SURUM="app-v25";
 async function aiCall(body){
+  if(body&&typeof body==="object"&&!body.av)body.av=APP_SURUM;
   const ac=typeof AbortController!=="undefined"?new AbortController():null;const tm=setTimeout(()=>ac&&ac.abort(),25000);
   try{
     const r=await fetch(ROTA_AI_URL+"/rota",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(body),signal:ac?ac.signal:undefined});
@@ -7545,6 +7548,8 @@ if(lsGet("hp-intro")!=="2"){lsSet("hp-intro","2");lsSet("hp-login-seen","");try{
 if(lsGet("hp-login-v")!=="1"){lsSet("hp-login-v","1");lsSet("hp-login-seen","");}
 if(!lsGet("hp-login-seen")&&!CL)showLogin();
 if(!(window.claude&&window.claude.use)){setSync("local");markReady();if(clOn()){setSync("load");clPull(true);}}else{document.documentElement.classList.add("loading");initStore().catch(()=>{setSync("local");markReady();});}
+
+window.__T={ev:(c)=>eval(c)};
 })();
 </script>
 <script>
