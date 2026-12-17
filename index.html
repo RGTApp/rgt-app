@@ -2449,9 +2449,9 @@ const AP={
  empty:["Bugün için planın yok. + ile bir şey ekleyebilir ya da dinlenebilirsin 😌","Boş bir gün! Belki küçük bir hedef koymak iyi gelir.","Bugün plan yok, kendine vakit ayırmak için güzel bir fırsat."],
  tmr:["Yarın {k} işin var, ilki {n} ({t}). Şimdiden hazırlık yapabilirsin.","Yarına not: {k} iş, ilki saat {t}: {n}.","Yarın ilk iş {n} ({t}), toplam {k} iş. Erken yatmak iyi olabilir 🌙"],
  tmrEmpty:["Yarın için henüz bir planın yok. İstersen şimdiden bir şeyler ekle.","Yarın boş görünüyor, belki bir hedef koyarsın?"],
- iron_fast:["Bu ne hız! Daha saat {t} ve her şey bitti mi? 😄","Vay, {k} işi birkaç dakikada bitirdin. O kadar emin misin? 🤨","Ya süper kahramansın ya da tiklere dokunmak çok hoşuna gidiyor 😏","Bu hızla gidersen öğleden sonra tatile çıkabilirsin 😄","Bir dakika… hepsini gerçekten yaptın mı? 👀"],
- iron_early:["Daha saati gelmemiş işleri bitirmişsin, zaman yolcusu musun? ⏳","Saatinden önce bitirmek güzel de, bu kadar önce mi? 😄","Yarının işini bugünden mi yaptın? Helal olsun… galiba 🤔"],
- iron_night:["Gün bitmeden yetiştirdin… ya da sadece işaretledin? 🌙","Gece yarısı toplu işaretleme, klasik 😄"],
+ iron_fast:["Bugün bayağı hızlısın 😄","Bir baktım liste hafiflemiş.","Arka arkaya geldi bunlar!","Şöyle dolu dolu tikler görmek güzel."],
+ iron_early:["Saati gelmeden tiklenmiş, liste hafifliyor.","Erkenden halledilenler var, güzel."],
+ iron_night:["Günün tikleri yerine oturdu 🌙","Gün kapanmadan liste toparlandı."],
  streak:["{n} gündür hiç aksatmadın 🔥","Serin {n} gün oldu, bozma 🔥","{n} günlük seri! Bugün de devam mı? 🔥"],
  streakT:["Seri {n} gün oldu 🔥 Yarın da böyle devam.","Bugünle birlikte {n} gün üst üste 🔥 Muhteşem!"],
  yGood:["Dün gayet iyiydin, günü %{p} ile kapattın. Bugün de öyle olsun.","Dün %{p} ile kapattın, harika bir gündü 👏","Dünkü performans %{p}, bugün de aynı enerjiyle!"],
@@ -2780,7 +2780,7 @@ const L={
  undoQuick:["Yanlışlıkla mı dokundun? Geri aldım, sorun yok.","Hop, geri aldım. Parmak kaydı galiba 🙂"],
  add:["Not aldım: {n}, {w}.","{n} eklendi, {w}.","Tamam, {n} programında: {w}."],
  addBusy:["Bugün epey doldu, {t} iş oldu.","Liste kabardı: bugün {t} iş.","Yoğun bir gün olacak, {t} iş var."],
- irony:["Bu hızla gidersen öğlene kadar haftayı bitirirsin 😄 Hepsini gerçekten yaptın mı?","Vay, saniyeler içinde {k} iş! Ya süper kahramansın ya da toplu işaretleme yapıyorsun 😄","Işık hızında gidiyorsun. Gerçekten yaptıysan efsanesin, yapmadıysan dürüstlüğüne güveniyorum 😉","Bir dakikada {k} iş mi? Sana gıptayla bakıyorum… ya da biraz şüpheyle 🙂"],
+ irony:["Bugün bayağı hızlısın 😄","Bir baktım liste hafiflemiş.","Arka arkaya geldi bunlar!","Şöyle dolu dolu tikler görmek güzel."],
  sample:["Takvimindeki 'Örnek' işler sana göstermek için. Kendi rutinlerini ekledikçe seni daha iyi tanırım; örnekleri istediğin zaman silebilirsin.","Bu arada, 'Örnek' diye başlayan işler deneme amaçlı. Kendi işlerini ekleyince sana özel konuşmaya başlarım."],
  streak:["Üst üste {n} gündür hedefini tutturuyorsun 🔥","{n} günlük serin devam ediyor.","Seri {n} gün oldu, bozmayalım."],
  streakRisk:["{r} iş daha bitirirsen bugün tamam! Hadi serimizi bozmayalım 🔥","Bugünü saymamıza {r} iş kaldı. {n} günlük serini birlikte koruyalım 🔥"],
@@ -3134,7 +3134,7 @@ function create(opt){
     // olaylar
     if(ev.type==="done"&&ev.item){
       const x=A.items.find(y=>y.id===ev.item.id)||ev.item;
-      if(ev.rapid>=3)add("irony",95,()=>({text:F(P(L.irony),{k:ev.rapid}),tone:"wink"}),{ev:1});
+      if(ev.rapid>=3)add("irony",95,()=>{const sd=mem.said.irony;return sd&&sd.day===day||!chance(.6)?{text:""}:{text:F(P(L.irony),{k:ev.rapid}),tone:"wink"};},{ev:1});
       else if(A.t&&A.d===A.t)add("allDone",100,()=>({text:genAllDone(A,ctx),tone:"gold"}),{ev:1});
       else if(A.t&&(A.d-1)*100<A.t*(h.th||70)&&A.d*100>=A.t*(h.th||70))add("stkMet",92,()=>{let first=false;try{first=!localStorage.getItem("hp-stk-info");localStorage.setItem("hp-stk-info","1");}catch(e){}return{text:F(P(first?L.stkMetFirst:L.stkMet),{p:h.th||70,k:h.streak+1})};},{ev:1});
       else add("done:"+x.id,90,()=>({text:genDone(A,x,ctx)}),{ev:1});
@@ -3245,6 +3245,8 @@ function create(opt){
     // zamanla gelen tetiklerde önemsiz şeyler için susar
     if(best&&ev.type==="tick"&&best.p<60)best=null;
     if(ev.type==="tick"&&best&&mem.lastAt!=null&&mem.lastDay===day&&A.M-mem.lastAt>=0&&A.M-mem.lastAt<2&&best.p<80)best=null;
+    // sohbet sürerken önemsizler sonraya kalır: seçilmez, "söylendi" ve lastAt yazılmaz
+    if(ev.type==="tick"&&ev.quiet&&best&&best.p<70)best=null;
     let msg=null,extra=null;
     const run=c=>{const m=c.gen();if(!m||!m.text)return null;m.text=tidy(m.text);mem.said[c.key]={at:A.M,day};(m.also||[]).forEach(k=>{mem.said[k]={at:A.M,day};});mem.lastAt=A.M;mem.lastDay=day;m.key=c.key;m.p=c.p;return m;};
     if(best)msg=run(best);
@@ -3834,12 +3836,18 @@ function rotaPing(e){
 function rotaGo(){const p=$("rPing");if(p)p.classList.remove("show");setTab("b");tdIdx=2;render();window.scrollTo(0,0);setTimeout(()=>{const pn=$("tdPanes");if(pn&&pn.scrollWidth>pn.clientWidth+5)pn.scrollTo({left:2*pn.clientWidth,behavior:"smooth"});},60);}
 
 /* olaylar */
+const ROTA_ARA=["Konuyu bölüyorum ama kısa bir hatırlatma: ","Araya küçük bir hatırlatma sıkıştırayım: ","Sohbetin arasında bir hatırlatma: "];
+/* kullanıcı son birkaç dakikada yazdıysa ya da cevap bekleniyorsa sohbet sürüyor sayılır */
+function rotaChatActive(){if(RS.aiBusy)return true;const M=nowMin();for(let i=RS.log.length-1;i>=0;i--){const e=RS.log[i];if(e.who==="me")return M-e.at>=0&&M-e.at<=8;}return false;}
 function rotaEvent(ev,o){
   if(!ready)return null;o=o||{};
   rotaDay();
-  let r;try{r=RT.react(rotaCtx(),ev);}catch(err){return null;}
+  const quiet=ev&&ev.type==="tick"&&!o.noPost&&rotaChatActive();
+  let r;try{r=RT.react(rotaCtx(),quiet?{...ev,quiet:true}:ev);}catch(err){return null;}
   rotaSave();
   const src=ev&&ev.type==="mood"?"mood":"";
+  /* sohbet sürerken zamanla gelen mesajlar: önemsizler sonraya kalır, önemliler kısa bir geçişle araya girer */
+  if(r.msg&&quiet)r.msg={...r.msg,text:ROTA_ARA[(RS.araI=((RS.araI||0)+1)%ROTA_ARA.length)]+r.msg.text};
   if(r.msg&&!o.noPost)rotaPost(src?{...r.msg,src}:r.msg,{silent:o.silent});
   if(r.extra&&!o.noPost)rotaPost(src?{...r.extra,src}:r.extra,{silent:o.silent});
   return r.msg;
@@ -4103,7 +4111,7 @@ Bu rehber uygulamanın bugünkü ekranlarını ve özelliklerini anlatır. Kulla
 ## Rota ile değişiklik yapmak
 - Rota istenirse: görev, rutin ve alt görev ekler, değiştirir, taşır, tamamlar, siler; tema, efektler, ses, titreşim, Rota uyarıları ve aktif hafta değişir; Günün planı ve alternatif hafta işlemleri yapılır; bir sabit saat bölümünü Rota'ya tanıtır ya da kaldırır.
 - Her değişiklik önce sohbette **onay kartında** gösterilir; kullanıcı "✓ Evet, yap" demeden hiçbir şey değişmez; ardından **↶ Geri al** ile geri alınabilir. Kullanıcının "yaptım" dediği işler kartsız işaretlenir ve altında Geri al çıkar.
-- Bir seferde en fazla 10 değişiklik. Aynı işe birden çok alt görev tek alt_gorev_ekle işleminde eklenir.
+- Bir seferde en fazla 12 değişiklik. Aynı işe birden çok alt görev tek alt_gorev_ekle işleminde eklenir.
 - Değişiklik önermeden önce gerekirse tek kısa soru: birden çok iş sayılırsa ayrı görev mi alt görev mi; istenen saat geçmişse bugüne mi sonraki haftaya mı; her hafta tekrar edebilecek bir işse rutin mi görev mi. Rutinlerde tek güne özel değişiklik olmaz: "sadece bugün" denirse rutine dokunmadan o güne görev eklenir ya da bugünlük kaldırma kullanılır.
 - Renkler (16): kırmızı, turuncu, sarı, pembe, mor, mavi, turkuaz, kahverengi, yeşil, fıstık yeşili, lacivert, açık mavi, bordo, lila, gri, somon. Kullanıcı söylemezse renk sorulmaz, uygulama seçer.
 - Rota notlara, hatırlatıcılara, hafta adlarına ve sabit saatlerin içeriğine dokunamaz; sıfırlama işlemleri sadece Ayarlar'dan yapılır.
@@ -4120,7 +4128,7 @@ const aiLeft=()=>!AI?0:AI.leftDay===aiPer()&&AI.left!=null?AI.left:(AI.limit||40
 function aiTake(r){if(!AI||!r)return;if(r.kocluk!=null&&+r.kocluk>0)AI.kocluk=Math.min(3,Math.floor(+r.kocluk));if(r.per==="w"||r.per==="d")AI.per=r.per;if(r.left!=null)AI.left=+r.left;AI.limit=+r.limit||AI.limit;AI.leftDay=aiPer();}
 const aiMask=c=>String(c||"").replace(/^(.{4,5}).*(.{4})$/,"$1••••$2");
 /* Uygulama sürümü: Rota ölçümünde yetenek etiketlerinden (v2…v5) ayrı kaydedilir. Her yeni pakette artır. */
-const APP_SURUM="app-v29";
+const APP_SURUM="app-v30";
 /* yoldaki yapay zekâ istekleri: Rota kapatılınca, bellek/sohbet sıfırlanınca ya da hesap değişince ağ isteği de iptal edilir
    (sunucuya ulaşmış bir istek geri çekilemez; yalnızca cevabı hiçbir yere yazılmaz) */
 const AI_REQS=new Set();
@@ -4300,7 +4308,7 @@ function aiCtx(opt){
    Yapay zekâ sadece "şunları yap" diye kesin bir liste önerir. Liste önce programın bir kopyasında
    denenir; kart, gerçek veriden hazırlanır. "Evet, yap" denince aynı işlemler gerçek programa uygulanır,
    öncesinin kopyası saklanır ve "Geri al" ile geri konur. */
-const AI_CAPS=["islem","v2","v3","v4","v5","v6","v7"].concat(KC_ON?["kocsekme"]:[]),AI_MAX_OPS=12;
+const AI_CAPS=["islem","v2","v3","v4","v5","v6","v7","u2"].concat(KC_ON?["kocsekme"]:[]),AI_MAX_OPS=12;
 const trFold=s=>String(s==null?"":s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i",û:"u"}[c])).replace(/\s+/g," ").trim();
 const AI_RENK=["kırmızı","turuncu","sarı","pembe","mor","mavi","turkuaz","kahverengi","yeşil","fıstık yeşili","lacivert","açık mavi","bordo","lila","gri","somon"];
 const aiTitle=(v,n)=>String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,n||80);
@@ -5135,7 +5143,13 @@ function hzDun(){const t=todayD(),yi=isoD(addD(t,-1)),o={tarih:dayLabel(yi)},v=S
   try{const go=goLoad(),c=memCut();if(go.prev&&go.prev.t&&!(c&&c.d>=yi&&c.d>go.prev.day))o.dunku_sohbet_ozeti=go.prev.t;}catch(e){}
   return Object.keys(o).length>1?o:null;}
 /* ruh hâli seçimine verilen hazır cevaplar, izin yoksa Rota'ya hiçbir yoldan gitmez; silme öncesindeki mesajlar da gitmez */
-const hzHazir=()=>memAfterCut(RS.log).filter(e=>e.who==="r"&&!e.ai&&e.key!=="aires"&&e.key!=="eski"&&e.text&&e.tone!=="card"&&e.tone!=="note"&&(e.src!=="mood"||S.settings.moodAi)).slice(-3).map(e=>hzTx(e).slice(0,160));
+/* bugün gösterilen hazır mesajlar modele METİN olarak gitmez (işe not, kişisel hatırlatıcı, gizli ad taşıyabilir):
+   yalnızca olayın türü, ilgili işin kimliği ve saati gider; "onu ertele" gibi göndermeler kimlikten çözülür */
+const HZ_TUR={start:"is_basladi",lead:"is_yaklasiyor",end:"is_bitiyor",run:"is_suruyor",miss:"is_gecikti",done:"is_tamamlandi",add:"is_eklendi",undo:"tamamlama_geri_alindi",allDone:"gun_tamamlandi",stkMet:"seri",stkRisk:"seri",streak:"seri",irony:"hizli_isaretleme",morning:"gunun_ozeti",firstOpen:"gunun_ozeti",evening:"aksam_ozeti",night:"gece",overdue:"gecmisten_kalanlar",conf:"cakisma",uev:"kisisel_hatirlatici",hol:"resmi_tatil",tag:"geri_sayim",sample:"ornek_isler",free:"bos_zaman",freeEnd:"bos_zaman",empty:"bos_gun",week:"hafta",bestDay:"hafta",sunday:"hafta",mood:"ruh_hali"};
+const HZ_ID=["start","lead","end","run","miss","done","add","undo"];
+const hzHazir=()=>memAfterCut(RS.log).filter(e=>e.who==="r"&&!e.ai&&e.key!=="aires"&&e.key!=="eski"&&e.text&&e.tone!=="card"&&e.tone!=="note"&&(e.src!=="mood"||S.settings.moodAi)).slice(-3).map(e=>{
+  const k=String(e.key||""),m=k.match(/^([a-zA-Z]+?)(\d*)(?::(.*))?$/),pre=m?m[1]:"",id=m&&m[3]||"";
+  const o={tur:HZ_TUR[pre]||"hazir_mesaj"};if(HZ_ID.includes(pre)&&/^[rg]:\S{1,80}$/.test(id))o.is=id;if(typeof e.at==="number")o.saat=fmM(e.at);return o;});
 const hzKarsBugun=o=>{const k=(o||hzLoad()).kars.slice(-1)[0];return k&&k.k===isoD(todayD())?k.t:null;};
 /* hangi dönemler sıkıştırılmalı: bitmiş ve alt katmanı tamamlanmış olanlar (her çağrıda her türden en fazla bir) */
 function hzPlan(o){const t=todayD(),ym=mondayOf(addD(t,-1)),mk=d=>isoD(mondayOf(isoToD(d))),out={};
@@ -5192,21 +5206,22 @@ function aiGreetStart(){
   const talked=RS.log.some(e=>e.who==="me"||e.ai);
   const only=briefed||talked||nowMin()>=1380;
   if(!only&&RT.mem){RT.mem.said.morning={at:nowMin(),day:iso};RT.mem.said.firstOpen={at:nowMin(),day:iso};}
-  const gid=rid();RS.greetBusy=gid;const n0=RS.log.length,plan=hzPlan(o);
-  let late=false;const tm=only?null:setTimeout(()=>{late=true;aiGreetFallback(iso);},AI_GREET_WAIT);
+  const gid=rid();RS.greetBusy=gid;const n0=RS.log.length,plan=hzPlan(o),wa0=S.settings.active,wk0=wkey();
+  let late=false;const spk=()=>RS.log.slice(n0).some(e=>e.who==="me");const tm=only?null:setTimeout(()=>{late=true;if(!spk())aiGreetFallback(iso);},AI_GREET_WAIT);
   const tok=memTok();
   aiCall({code:AI.code,kind:"greet",ctx:aiGreetCtx(o,only,plan),caps:AI_CAPS}).then(r=>{
     if(RS.greetBusy===gid)RS.greetBusy=false;if(tm)clearTimeout(tm);
     if(memTok()!==tok||!aiOn())return;
-    if(!r||!r.ok||!r.greet){if(r&&r.err==="limit"&&AI){AI.left=0;AI.leftDay=aiPer();aiSave();}if(r&&r.err==="code"){AI=null;aiSave();try{rotaInputSync();}catch(e){}}if(!late&&!only)aiGreetFallback(iso);return;}
+    if(!r||!r.ok||!r.greet){if(r&&r.err==="limit"&&AI){AI.left=0;AI.leftDay=aiPer();aiSave();}if(r&&r.err==="code"){AI=null;aiSave();try{rotaInputSync();}catch(e){}}if(!late&&!only&&!spk())aiGreetFallback(iso);return;}
     if(AI){aiTake(r);aiSave();}
     const g=r.greet,o2=hzLoad();hzApply(o2,g,plan);o2.last=iso;o2.lastOpen=iso;delete o2.try;
-    if(g.donus&&!only&&aiDonusDue()){const w=W();w.meta=Object.assign({},w.meta||{},{soruldu:iso});save(wkey());}
     const spoke=RS.log.slice(n0).some(e=>e.who==="me");
-    if(!only&&!late&&!spoke&&g.mesaj&&isoD(todayD())===iso){o2.kars.push({k:iso,t:g.mesaj,tur:g.tur||""});o2.kars=o2.kars.slice(-5);rotaPost({text:aiFmt(g.mesaj),ai:true,key:"aigreet"},{});}
+    if(!only&&!late&&!spoke&&g.mesaj&&isoD(todayD())===iso){o2.kars.push({k:iso,t:g.mesaj,tur:g.tur||""});o2.kars=o2.kars.slice(-5);rotaPost({text:aiFmt(g.mesaj),ai:true,key:"aigreet"},{});
+      /* dönüş sorusu yalnızca gerçekten gösterildiyse ve hâlâ aynı geçici hafta açıksa "soruldu" sayılır */
+      if(g.donus&&S.settings.active===wa0&&wkey()===wk0&&aiDonusDue()){const w=W();w.meta=Object.assign({},w.meta||{},{soruldu:iso});save(wkey());}}
     else if(!only&&!late&&!spoke)aiGreetFallback(iso); /* boş karşılama: hazır özet gelsin */
     hzSave(o2);
-  }).catch(()=>{if(RS.greetBusy===gid)RS.greetBusy=false;if(tm)clearTimeout(tm);if(memTok()===tok&&!late&&!only)aiGreetFallback(iso);});
+  }).catch(()=>{if(RS.greetBusy===gid)RS.greetBusy=false;if(tm)clearTimeout(tm);if(memTok()===tok&&!late&&!only&&!spk())aiGreetFallback(iso);});
   return true;}
 /* yapay zekâ karşılaması gelmezse: hazır sabah özetini serbest bırak ve göster */
 function aiGreetFallback(iso){if(RT.mem&&RT.mem.said){const s=RT.mem.said;["morning","firstOpen"].forEach(k=>{if(s[k]&&s[k].day===iso)delete s[k];});}if(isoD(todayD())===iso)rotaEvent({type:"open"});}
@@ -6532,7 +6547,7 @@ const SX_GIZ=`<div class="doc">
 <li>yalnızca açık rıza verdiyseniz, işaretlediğiniz ruh hâli.</li></ul>
 <p>Yapay zekâ açıkken uygulamayı her gün ilk açtığınızda, Rota'nın sizi karşılayabilmesi ve dünü özetleyebilmesi için de aynı türden bilgiler (dünkü işleriniz ve sohbetin son kısmı dahil) iletilir.</p>
 <p>Kendinize aldığınız notlar ve hesap bilgileriniz Rota'ya hiçbir zaman iletilmez.</p>
-<p><b>İnternet araması.</b> Rota bir konuda internette araştırma yapması gerektiğinde önce onayınızı ister. Onay verirseniz arama ifadesi, Anthropic aracılığıyla bir arama hizmetine iletilir.</p>
+<p><b>İnternet araması.</b> Rota şu anda internette arama yapmaz. Bu özellik ileride eklenirse Rota arama yapmadan önce onayınızı isteyecek; onay verirseniz arama ifadesi Anthropic aracılığıyla bir arama hizmetine iletilecek.</p>
 <p><b>Saklama.</b> Mesajlarınızın içeriği aracı sunucumuzda kaydedilmez. Bu sunucuda yalnızca kodunuzun ya da aboneliğinizin geçerliliği kontrol edilir ve kullanım hakkınız hesaplanır. Anthropic, kendisine iletilen verileri kendi ticari koşulları ve gizlilik politikası çerçevesinde işler ve sınırlı bir süre saklayabilir.</p>
 <p><b>Takip notları.</b> Rota, size daha iyi yardımcı olabilmek için yalnızca "Rotanı birlikte çizelim" seçeneğini açtığınız rutinler hakkında kısa notlar tutar. Bu rutinleri Ayarlar › Rota yapay zekâ › Takip edilen rutinler bölümünde görebilir ve takibi istediğiniz an bırakabilirsiniz.</p>
 <p><b>Otomatik kararlar.</b> Rota yalnızca öneride bulunur. Hakkınızda hukuki sonuç doğuran ya da sizi önemli ölçüde etkileyen otomatik kararlar vermez ve programınızda onayınız olmadan değişiklik yapmaz.</p>
@@ -6639,7 +6654,7 @@ const SX_KOS=`<div class="doc">
 <li><b>Rota yanılabilir.</b> Yanlış, eksik ya da güncel olmayan bilgi verebilir. Önemli konularda söylediklerini kontrol etmek sizin sorumluluğunuzdadır.</li>
 <li><b>Uzman görüşü değildir.</b> Sağlık, ruh sağlığı, hukuk, finans ve benzeri konulardaki cevapları bir uzmanın görüşü yerine geçmez. Acil durumlarda yetkili kurumlara (ör. 112) başvurun.</li>
 <li><b>Karar sizindir.</b> Rota yalnızca önerir. Programınızda önerdiği değişiklikler ancak sizin onayınızla uygulanır.</li>
-<li>Rota internette araştırma yapmadan önce onayınızı ister. Rutinlerinizi ise yalnızca siz kabul ederseniz takip eder.</li>
+<li>Rota şu anda internette arama yapmaz; bu özellik ileride eklenirse aramadan önce onayınızı isteyecek. Rutinlerinizi ise yalnızca siz kabul ederseniz takip eder.</li>
 <li>Rota'nın cevaplarını kişisel kullanımınız için serbestçe kullanabilirsiniz. Rota'yı yasa dışı, zararlı ya da başkalarının haklarını ihlal eden içerik üretmek için kullanamazsınız. Anthropic'in kullanım politikasına aykırı kullanımlar da yasaktır.</li>
 <li>Rota geliştirilmeye devam etmektedir; özellikleri zamanla değişebilir.</li></ul>
 
