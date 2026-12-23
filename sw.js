@@ -1,6 +1,6 @@
 // Haftalık Program — çevrimdışı çalışma
 // Yeni sürüm yüklediğinde SURUM'u bir artır ki telefonlar güncellensin.
-const SURUM="v30";
+const SURUM="v46";
 const UYG="haftalik-program";
 /* Önbellek adı kapsam yolunu da içerir; aynı alan adındaki başka uygulamaların önbelleklerine dokunulmaz. */
 const KAPSAM=new URL(self.registration.scope).pathname;
